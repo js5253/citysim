@@ -6,12 +6,12 @@ use rand::Rng;
 
 use crate::{asset_loader::SceneAssets, building::Home};
 
-const CITIZEN_COUNT: usize = 500;
+const CITIZEN_COUNT: usize = 5;
 
-#[derive(Component)]
+#[derive(Component, Debug)]
 pub struct Citizen;
 
-#[derive(Component)]
+#[derive(Component, Debug)]
 pub struct Happiness(f32);
 
 #[derive(Component, Debug)]
@@ -70,9 +70,7 @@ fn spawn_citizen(mut reader: EventReader<CitizenSpawnRequested>, scene_assets: R
     }
 }
 fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {
-    for (citizen, lives_in) in citizens.iter() {
-        println!("Lives in: {:?}", lives_in);
-    }
+    
 }
 
 pub struct PopulationPlugin;

@@ -22,17 +22,17 @@ fn create_ui(
             ui.radio_value(&mut state.brush_type, BrushType::Road, "Road");
             ui.radio_value(&mut state.brush_type, BrushType::Zone, "Zone");
         });
-        ui.horizontal(|ui| {
-            // ui.
-            ui.menu_button("Change Asset", |ui| {
-        })
+        // ui.horizontal(|ui| {
+        //     // ui.
+        //     ui.menu_button("Change Asset", |ui| {
+        // })
 
-        });
-        ui.horizontal(|ui| {
-            ui.radio_value(&mut state.zone_type, ZoneType::Commercial, "Commercial");
-            ui.radio_value(&mut state.zone_type, ZoneType::Industrial, "Industrial");
-            ui.radio_value(&mut state.zone_type, ZoneType::Residential, "Residential");
-        });
+        // });
+        // ui.horizontal(|ui| {
+        //     ui.radio_value(&mut state.zone_type, ZoneType::Commercial, "Commercial");
+        //     ui.radio_value(&mut state.zone_type, ZoneType::Industrial, "Industrial");
+        //     ui.radio_value(&mut state.zone_type, ZoneType::Residential, "Residential");
+        // });
         ui.checkbox(&mut state.grid_enabled, "Grid");
     });
     Ok(())
