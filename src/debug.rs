@@ -4,6 +4,7 @@ use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use crate::{
     GameState,
     citizens::{Citizen, CitizenSpawnRequested, Happiness, LivesIn},
+    paths::Routable,
 };
 pub struct DebugPlugin;
 
@@ -17,15 +18,22 @@ fn create_ui(
     mut contexts: EguiContexts,
     mut state: ResMut<GameState>,
     citizens: Query<(&Happiness, &LivesIn, Entity), With<Citizen>>,
-    mut citizen_writer: EventWriter<CitizenSpawnRequested>,
+    paths: Query<(Entity), With<Routable>>,
+    mut citizen_writer: MessageWriter<CitizenSpawnRequested>,
 ) -> Result {
     let citizens = citizens.iter();
+    egui::Window::new("Paths").show(contexts.ctx_mut()?, |ui| {
+        ui.label(format!("Total Paths: {}", &paths.iter().len()));
+
+        for path in paths.clone() {
+            ui.label(format!("Path {}", &path.to_string()));
+        }
+    });
     egui::Window::new("Citizens").show(contexts.ctx_mut()?, |ui| {
         for citizen in citizens.clone() {
             ui.collapsing(&citizen.2.to_string(), |ui| {
-            ui.label(format!("Lives in {:?}", &citizen.1));
-            ui.label(format!("{:?}", &citizen.0));
-
+                ui.label(format!("{:?}", &citizen.1));
+                ui.label(format!("{:?}", &citizen.0));
             });
         }
         /// TODO: add happiness meter here :

@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use bevy::{prelude::*, time::common_conditions::on_timer};
-use bevy_rand::prelude::{Entropy, WyRand};
+use bevy_rand::prelude::{WyRand};
 use rand::Rng;
 
 use crate::{asset_loader::SceneAssets, building::Home};
@@ -17,13 +17,13 @@ pub struct Happiness(f32);
 #[derive(Component, Debug)]
 pub struct LivesIn(Entity);
 
-#[derive(Event)]
+#[derive(Message)]
 pub struct CitizenSpawnRequested;
 
 fn spawn_initial_citizens(
     mut commands: Commands,
     scene_assets: Res<SceneAssets>,
-    mut q_source: Single<&mut Entropy<WyRand>>,
+    mut q_source: Single<&mut WyRand>,
     available_homes: Query<Entity, With<Home>>,
 ) {
     let available_homes: Vec<Entity> = available_homes.iter().collect();
@@ -47,9 +47,7 @@ fn spawn_initial_citizens(
         ));
     }
 }
-fn spawn_citizen(mut reader: EventReader<CitizenSpawnRequested>, scene_assets: Res<SceneAssets>, mut commands: Commands, available_homes: Query<Entity, With<Home>>,     mut q_source: Single<&mut Entropy<WyRand>>,
-
-) {
+fn spawn_citizen(mut reader: MessageReader<CitizenSpawnRequested>, scene_assets: Res<SceneAssets>, mut commands: Commands, available_homes: Query<Entity, With<Home>>, mut q_source: Single<&mut WyRand>) {
     let available_homes: Vec<Entity> = available_homes.iter().collect();
     for event in reader.read() {
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
@@ -78,7 +76,7 @@ pub struct PopulationPlugin;
 impl Plugin for PopulationPlugin {
     fn build(&self, app: &mut App) {
         println!("Initializing population");
-        app.add_event::<CitizenSpawnRequested>();
+        app.add_message::<CitizenSpawnRequested>();
         app.add_systems(PostStartup, spawn_initial_citizens);
         app.add_systems(Update, spawn_citizen);
         app.add_systems(Update, print_time.run_if(on_timer(Duration::from_secs(5))));

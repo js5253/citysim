@@ -1,6 +1,17 @@
-# /path/to/project/.cargo/config.toml
+# for Linux
 [target.x86_64-unknown-linux-gnu]
-rustflags = [
-  # (Nightly) Make the current crate share its generic instantiations
-  "-Zshare-generics=y",
-]
+linker = "clang"
+rustflags = ["-C", "link-arg=-fuse-ld=lld", "-Zshare-generics=y"]
+
+# for Windows
+[target.x86_64-pc-windows-msvc]
+linker = "rust-lld.exe"
+
+[unstable]
+codegen-backend = true
+
+[profile.dev]
+codegen-backend = "cranelift"
+
+[profile.dev.package."*"]
+codegen-backend = "llvm"

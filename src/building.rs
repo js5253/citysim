@@ -9,7 +9,7 @@ pub struct Building;
 #[derive(Component)]
 pub struct Destination;
 
-#[derive(Component)]
+#[derive(Component, Reflect)]
 pub struct Alias(String);
 
 #[derive(Component)]
@@ -34,6 +34,7 @@ fn spawn_school() {
 }
 impl Plugin for BuildingPlugin {
     fn build(&self, app: &mut App) {
+        app.register_type::<Alias>();
         app.add_systems(Startup, spawn_buildings);
         // app.add_systems(Update, add_buildings);
     }

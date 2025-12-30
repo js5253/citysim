@@ -13,7 +13,7 @@ pub struct GridMarker;
 pub struct UiPlugin;
 fn create_ui(
     mut contexts: EguiContexts,
-    mut writer: EventWriter<BrushChanged>,
+    mut writer: MessageWriter<BrushChanged>,
     mut state: ResMut<GameState>,
 ) -> Result {
     egui::Window::new("Brush Properties").show(contexts.ctx_mut()?, |ui| {
