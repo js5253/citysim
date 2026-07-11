@@ -2,9 +2,9 @@ use bevy::prelude::*;
 
 #[derive(Resource, Debug, Default)]
 pub struct SceneAssets {
-    pub building_one: Handle<Scene>,
-    pub citizen_one: Handle<Scene>,
-    pub road: Handle<Scene>
+    pub building_one: Handle<WorldAsset>,
+    pub citizen_one: Handle<WorldAsset>,
+    pub road: Handle<WorldAsset>
 }
 pub struct AssetLoaderPlugin;
 impl Plugin for AssetLoaderPlugin {

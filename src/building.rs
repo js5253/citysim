@@ -1,16 +1,22 @@
+use crate::{asset_loader::SceneAssets, util::Alias};
 use bevy::prelude::*;
-use fake::Faker;
-use crate::{asset_loader::SceneAssets};
+use bevy_rand::{prelude::WyRand, traits::ForkableSeed};
+use fake::{
+    Fake, Faker, RngExt,
+    faker::{self, address::raw::StreetName},
+    locales::EN,
+};
 pub struct BuildingPlugin;
 
+enum DestinationType {
+    SCHOOL,
+    WORKPLACE,
+    HOME,
+}
 #[derive(Component)]
 pub struct Building;
-
 #[derive(Component)]
-pub struct Destination;
-
-#[derive(Component, Reflect)]
-pub struct Alias(String);
+pub struct Destination(DestinationType);
 
 #[derive(Component)]
 pub struct School;
@@ -21,21 +27,49 @@ pub struct Workplace;
 #[derive(Component)]
 pub struct Home;
 
-fn spawn_buildings(mut commands: Commands, scene_assets: Res<SceneAssets>) {
-    commands.spawn((Destination, School, Transform::default(), Alias(String::from("1024 W Byte St"))));
-    commands.spawn((Destination, Workplace, Transform::default(), Alias(String::from("4412 W Roanoke Ave"))));
-    commands.spawn((Destination, School, Transform::default(), Alias(String::from("6235 W Boomer Drive"))));
-    commands.spawn((Destination, Transform::default(), Alias(String::from("354 W South Shore Drive"))));
-    commands.spawn((Destination, Transform::default(), Alias(String::from("7451 W Byte St"))));
-    commands.spawn((Destination, Transform::default(), Alias(String::from("2005 W Penguin Av")), Home));
+#[derive(Bundle)]
+struct BuildingBundle {
+    destination: Destination,
+    transform: Transform,
+    building: Building,
+    alias: Alias,
 }
-fn spawn_school() {
-    
+
+fn spawn_buildings(
+    mut q_source: Single<&mut WyRand>,
+    mut commands: Commands,
+    scene_assets: Res<SceneAssets>,
+) {
+    for _ in 0..=10 {
+        spawn_building(&mut q_source, &mut commands, &scene_assets);
+    }
+}
+
+fn spawn_building(
+    mut q_source: &mut Single<&mut WyRand>,
+    mut commands: &mut Commands,
+    scene_assets: &Res<SceneAssets>,
+) {
+    let building_name: String = StreetName(EN).fake();
+    println!("Spawning Building {}", building_name);
+    let random_type = &q_source.random_range(0..=2);
+
+    let destination_type = match random_type {
+        0 => DestinationType::HOME,
+        1 => DestinationType::SCHOOL,
+        2 => DestinationType::WORKPLACE,
+        _ => panic!("Error"),
+    };
+    commands.spawn(BuildingBundle {
+        building: Building,
+        destination: Destination(destination_type),
+        transform: Transform::default(),
+        alias: Alias(String::from(building_name)),
+    });
 }
 impl Plugin for BuildingPlugin {
     fn build(&self, app: &mut App) {
         app.register_type::<Alias>();
         app.add_systems(Startup, spawn_buildings);
-        // app.add_systems(Update, add_buildings);
     }
 }

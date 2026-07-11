@@ -1,12 +1,15 @@
 use bevy::{
     input::{
         keyboard::KeyboardInput,
-        mouse::{MouseScrollUnit, MouseWheel},
-    },
-    prelude::*,
+        mouse::{MouseMotion, MouseScrollUnit, MouseWheel},
+    }, prelude::*, window::{CursorGrabMode, CursorOptions, PrimaryWindow},
 };
 
 pub struct CameraPlugin;
+
+const CAMERA_DELTA_MULTIPLIER: f32 = 0.05;
+
+//TODO: add another camera so it can be used as a layer
 
 fn spawn_camera(mut commands: Commands) {
     commands.spawn((
@@ -27,7 +30,7 @@ fn handle_keyboard(
     time: Res<Time>,
 ) {
     //TODO scale by delta time
-    let camera_speed = 0.25;
+    let camera_speed = 0.25 * time.delta_secs();
     // camera_transform.translation.x += if (keyboard.pressed(KeyCode::ArrowUp)): camera_speed else 0.;
     camera_transform.translation.x += if keyboard.pressed(KeyCode::ArrowUp) {
         -time.delta_secs() * 20.
@@ -74,10 +77,27 @@ fn handle_keyboard(
 }
 fn handle_mouse(
     mut mouse_wheel_events: MessageReader<MouseWheel>,
+    mut evr_cursor: MessageReader<CursorMoved>,
+    mut mouse_button_events: Res<ButtonInput<MouseButton>>,
     mut camera_transform: Single<&mut Transform, With<Camera3d>>,
-    mut time: Res<Time>
+    mut time: Res<Time>,
+    mut cursor_options: Single<&mut CursorOptions, With<PrimaryWindow>>,
 ) {
+    if mouse_button_events.pressed(MouseButton::Middle) {
+        cursor_options.grab_mode = CursorGrabMode::Confined;
+        for evt in evr_cursor.read() {
+            if let Some(delta) = evt.delta {
+                camera_transform.rotate_y(delta.x * CAMERA_DELTA_MULTIPLIER);
+                camera_transform.rotate_x(delta.y * CAMERA_DELTA_MULTIPLIER);
+                info!("{:?}", delta);
+            }
+        }
+    }
+    if mouse_button_events.just_released(MouseButton::Middle) {
+        cursor_options.grab_mode = CursorGrabMode::None;
+    }
     for evt in mouse_wheel_events.read() {
+        
         match evt.unit {
             MouseScrollUnit::Line => match (evt.y.is_sign_positive()) {
                 true => camera_transform.translation.y += 2.,

@@ -1,10 +1,15 @@
 use std::time::Duration;
 
 use bevy::{prelude::*, time::common_conditions::on_timer};
-use bevy_rand::prelude::{WyRand};
+use bevy_rand::prelude::WyRand;
+use fake::{
+    Fake, RngExt,
+    faker::name::raw::{Name, *},
+    locales::EN,
+};
 use rand::Rng;
-use fake::RngExt;
-use crate::{asset_loader::SceneAssets, building::Home};
+
+use crate::{asset_loader::SceneAssets, building::Home, util::Alias};
 
 const CITIZEN_COUNT: usize = 5;
 
@@ -17,6 +22,9 @@ pub struct Happiness(f32);
 #[derive(Component, Debug)]
 pub struct LivesIn(Entity);
 
+#[derive(Component, Debug)]
+pub struct Family(Entity);
+
 #[derive(Message)]
 pub struct CitizenSpawnRequested;
 
@@ -27,19 +35,22 @@ fn spawn_initial_citizens(
     available_homes: Query<Entity, With<Home>>,
 ) {
     let available_homes: Vec<Entity> = available_homes.iter().collect();
-    println!("Spawning individuals");
     //TODO global rng
     for _ in 0..=CITIZEN_COUNT {
+        let citizen_name: String = Name(EN).fake();
+        println!("Spawning Individual {}", citizen_name);
+
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
         commands.spawn((
             Citizen,
-            LivesIn(
-                *available_homes
-                    .get(q_source.random_range(0..available_homes.len()))
-                    .unwrap(),
-            ),
+            // LivesIn(
+            //     *available_homes
+            //         .get(q_source.random_range(0..available_homes.len()))
+            //         .unwrap(),
+            // ),
+            Alias(citizen_name),
             Happiness(100.),
-            SceneRoot(scene_assets.citizen_one.clone()),
+            WorldAssetRoot(scene_assets.citizen_one.clone()),
             Transform {
                 translation: 40. * pos,
                 ..default()
@@ -47,19 +58,27 @@ fn spawn_initial_citizens(
         ));
     }
 }
-fn spawn_citizen(mut reader: MessageReader<CitizenSpawnRequested>, scene_assets: Res<SceneAssets>, mut commands: Commands, available_homes: Query<Entity, With<Home>>, mut q_source: Single<&mut WyRand>) {
+fn spawn_citizen(
+    mut reader: MessageReader<CitizenSpawnRequested>,
+    scene_assets: Res<SceneAssets>,
+    mut commands: Commands,
+    available_homes: Query<Entity, With<Home>>,
+    mut q_source: Single<&mut WyRand>,
+) {
     let available_homes: Vec<Entity> = available_homes.iter().collect();
+    let name: String = Name(EN).fake();
     for event in reader.read() {
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
         commands.spawn((
             Citizen,
+            Alias(name.clone()),
             LivesIn(
                 *available_homes
                     .get(q_source.random_range(0..available_homes.len()))
                     .unwrap(),
             ),
             Happiness(100.),
-            SceneRoot(scene_assets.citizen_one.clone()),
+            WorldAssetRoot(scene_assets.citizen_one.clone()),
             Transform {
                 translation: 40. * pos,
                 ..default()
@@ -67,9 +86,7 @@ fn spawn_citizen(mut reader: MessageReader<CitizenSpawnRequested>, scene_assets:
         ));
     }
 }
-fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {
-    
-}
+fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {}
 
 pub struct PopulationPlugin;
 
