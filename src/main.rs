@@ -1,6 +1,5 @@
 #![allow(unused)]
 
-use avian3d::prelude::*;
 use bevy::{math::bool, prelude::*, text::TextPlugin};
 use bevy_editor_pls::EditorPlugin;
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*, quick::WorldInspectorPlugin};
@@ -43,7 +42,7 @@ fn main() {
             grid_enabled: false,
         })
         .add_message::<BrushChanged>()
-        .add_plugins((DefaultPlugins, PhysicsPlugins::default()))
+        .add_plugins((DefaultPlugins))
         .add_plugins(EntropyPlugin::<WyRand>::default())
         .add_plugins(DebugPlugin)
         .add_plugins(EguiPlugin::default())

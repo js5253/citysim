@@ -3,7 +3,7 @@ use std::time::Duration;
 use bevy::{prelude::*, time::common_conditions::on_timer};
 use bevy_rand::prelude::{WyRand};
 use rand::Rng;
-
+use fake::RngExt;
 use crate::{asset_loader::SceneAssets, building::Home};
 
 const CITIZEN_COUNT: usize = 5;

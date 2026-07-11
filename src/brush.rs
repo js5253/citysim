@@ -46,28 +46,7 @@ fn on_brush_change(
     }
 }
 fn update_brush_position(mut position: Single<&mut Transform, With<Brush>>, windows: Query<&Window>, camera_query: Single<(&Camera, &GlobalTransform)>,     ground: Single<&GlobalTransform, With<Ground>>,) {
-    let Ok(window) = windows.single() else {
-        return;
-    };
-    let Some(cursor_position) = window.cursor_position() else {
-        return;
-    };
-    let (camera, camera_transform) = *camera_query;
-
-    // Calculate a ray pointing from the camera into the world based on the cursor's position.
-    let Ok(ray) = camera.viewport_to_world(camera_transform, cursor_position) else {
-        return;
-    };
-
-    // Calculate if and where the ray is hitting the ground plane.
-    let Some(distance) =
-        ray.intersect_plane(ground.translation(), InfinitePlane3d::new(ground.up()))
-    else {
-        return;
-    };
-    let point = ray.get_point(distance);
-    info!("Putting our brush at: {}", point.to_string());
-    position.translation = point;
+    
 }
 fn handle_brush_press(
     mouse: Res<ButtonInput<MouseButton>>,
@@ -110,11 +89,6 @@ fn handle_brush_press(
                         translation: point,
                         ..default()
                     },
-                    RoadGrid {
-                        mesh: Mesh2d(meshes.add(Rectangle::new(250., 250.))),
-                        material: MeshMaterial2d(materials.add(Color::linear_rgb(0.5, 0.5, 0.2))),
-                        marker: GridMarker,
-                    },
                 ));
             }
             BrushType::Building => {
@@ -137,41 +111,6 @@ fn move_brush(
     windows: Query<&Window>,
     mut gizmos: Gizmos,
 ) {
-    let Ok(windows) = windows.single() else {
-        return;
-    };
-
-    let (camera, camera_transform) = *camera_query;
-
-    let Some(cursor_position) = windows.cursor_position() else {
-        return;
-    };
-
-    // Calculate a ray pointing from the camera into the world based on the cursor's position.
-    let Ok(ray) = camera.viewport_to_world(camera_transform, cursor_position) else {
-        return;
-    };
-
-    // Calculate if and where the ray is hitting the ground plane.
-    let Some(distance) =
-        ray.intersect_plane(ground.translation(), InfinitePlane3d::new(ground.up()))
-    else {
-        return;
-    };
-    let point = ray.get_point(distance);
-    // make sure the point is actually on the world's bounds
-    if point.x.abs() > 100.0 || point.z.abs() > 100.0 {
-        return;
-    }
-    // Draw a circle just above the ground plane at that position.
-    gizmos.circle(
-        Isometry3d::new(
-            point + ground.up() * 0.01,
-            Quat::from_rotation_arc(Vec3::Z, ground.up().as_vec3()),
-        ),
-        0.2,
-        Color::WHITE,
-    );
 }
 
 impl Plugin for BrushPlugin {

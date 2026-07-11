@@ -46,7 +46,7 @@ fn create_grid(
     // ground: Query<&Transform, With<Ground>>
 ) {
     return;
-    let grid_material = MeshMaterial3d(materials.add(Color::srgba(0.6, 0.6, 0.6, 0.2)));
+    let grid_material = MeshMaterial3d(materials.add(Color::srgba(0.6, 0.6, 0.6, 0.6)));
     for x in 0..=WORLD_SIZE.floor() as i32 {
         commands.spawn((
             Mesh3d(meshes.add(Cuboid::new(WORLD_SIZE, 2., 2.))),
