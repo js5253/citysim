@@ -1,4 +1,8 @@
-use bevy::{color::palettes::css::RED, input_focus::{FocusCause, InputFocus}, prelude::*};
+use bevy::{
+    color::palettes::css::RED,
+    input_focus::{FocusCause, InputFocus},
+    prelude::*,
+};
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 
 use crate::{
@@ -12,45 +16,57 @@ const UI_PADDING: f32 = 20.0;
 const BUTTON_PADDING: f32 = 5.0;
 
 #[derive(Component)]
+struct NotificationMarker;
+
+#[derive(Message)]
+struct NotificationEmitted(String);
+
+#[derive(Component)]
 pub struct GridMarker;
 
-fn button(asset_server: &AssetServer) -> impl Bundle {
-    (
+fn button() -> impl Scene {
+    bsn! {
+      Button
+      Node {
+        width: px(150),
+        height: px(65),
+        border: UiRect::all(px(5)),
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center
+      }
+      BorderColor::all(Color::WHITE)
+      BackgroundColor(Color::BLACK)
+      Children [
+        (
+          Text::new("Button")
+          TextColor(Color::srgb(0.9, 0.9, 0.9))
+          TextShadow::default()
+        )
+      ]
+    }
+}
+fn notification_builder() -> impl Scene {
+    bsn!{
+        Node {} Children {
+            NotificationMarker
+            Text::new("NotificationContent")
+
+        }
+    }
+}
+fn layout() -> impl Scene {
+    bsn! {
         Node {
             width: percent(100),
             height: percent(100),
             align_items: AlignItems::FlexEnd,
-            justify_content: JustifyContent::FlexStart,
-            ..default()
-        },
-        children![(
-            Button,
-            Node {
-                width: px(40),
-                height: px(40),
-                border: UiRect::all(px(5)),
-                margin: UiRect::all(px(UI_PADDING)),
-                justify_content: JustifyContent::Center,
-                
-                align_items: AlignItems::Center,
-                border_radius: BorderRadius::MAX,
-                ..default()
-            },
-            BorderColor::all(Color::WHITE),
-            BackgroundColor(Color::BLACK),
-            children![(
-                Text::new("Button"),
-                TextFont {
-                    font: asset_server.load("fonts/RedHatText.ttf").into(),
-                    font_size: FontSize::Px(16.0),
-                    ..default()
-                },
-                TextColor(Color::srgb(0.9, 0.9, 0.9)),
-            )]
-        )],
-    )
+            justify_content: JustifyContent::Start
+        } Children [
+            button()
+            notification_builder()
+        ]
+    }
 }
-
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
@@ -100,11 +116,14 @@ fn button_system(
         }
     }
 }
+fn scene() -> impl SceneList {
+    bsn_list![layout()]
+}
 
 pub struct UiPlugin;
-fn create_ui(mut commands: Commands, assets: Res<AssetServer>) {
-    commands.spawn((button(&assets)));
-}
+// fn create_ui(mut commands: Commands, assets: Res<AssetServer>) {
+//     commands.spawn(scene.spawn());
+// }
 fn create_grid(
     state: Res<GameState>,
     mut commands: Commands,
@@ -114,9 +133,14 @@ fn create_grid(
 ) {
     return;
 }
+fn create_notification(mut notification_events: MessageReader<NotificationEmitted>) {
+    for evt in notification_events.read() {
+
+    }
+}
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, create_ui);
+        app.add_systems(Startup, scene.spawn());
         app.add_systems(Update, button_system);
     }
 }

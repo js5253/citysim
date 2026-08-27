@@ -88,6 +88,7 @@ fn handle_mouse(
         for evt in evr_cursor.read() {
             if let Some(delta) = evt.delta {
                 camera_transform.rotate_y(delta.x * CAMERA_DELTA_MULTIPLIER);
+                camera_transform.rotate_z(delta.x * CAMERA_DELTA_MULTIPLIER);
                 camera_transform.rotate_x(delta.y * CAMERA_DELTA_MULTIPLIER);
                 info!("{:?}", delta);
             }
@@ -101,7 +102,9 @@ fn handle_mouse(
         match evt.unit {
             MouseScrollUnit::Line => match (evt.y.is_sign_positive()) {
                 true => camera_transform.translation.y += 2.,
-                false => camera_transform.translation.y -= 2.,
+                false => {
+                    camera_transform.translation.y = f32::clamp(camera_transform.translation.y - 2., 4., camera_transform.translation.y + 400.);
+                }
             },
             ///TODO: customize this value for laptop trackpads to have a better experience.
             MouseScrollUnit::Pixel => match (evt.y.is_sign_positive()) {

@@ -1,22 +1,32 @@
 #![allow(unused)]
 
 use bevy::{math::bool, prelude::*, text::TextPlugin};
-use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*, quick::WorldInspectorPlugin};
+use bevy_egui::EguiPlugin;
+use bevy_inspector_egui::{prelude::*, quick::WorldInspectorPlugin};
 use bevy_rand::{plugin::EntropyPlugin, prelude::WyRand};
-mod util;
 mod asset_loader;
 mod brush;
 mod building;
 mod camera;
 mod citizens;
-mod settings;
 mod debug;
 mod paths;
+mod settings;
 mod ui;
+mod util;
 mod world;
 mod zoning;
 use crate::{
-    asset_loader::AssetLoaderPlugin, brush::{BrushChanged, BrushPlugin, BrushType}, building::BuildingPlugin, camera::CameraPlugin, citizens::PopulationPlugin, debug::DebugPlugin, paths::{RoadPlugin, SetRoadBoundary}, ui::UiPlugin, world::WorldPlugin, zoning::ZoneType,
+    asset_loader::AssetLoaderPlugin,
+    brush::{BrushChanged, BrushPlugin, BrushType},
+    building::BuildingPlugin,
+    camera::CameraPlugin,
+    citizens::PopulationPlugin,
+    debug::DebugPlugin,
+    paths::{RoadPlugin, SetRoadBoundary},
+    ui::UiPlugin,
+    world::WorldPlugin,
+    zoning::ZoneType,
 };
 
 #[derive(Resource)]
@@ -24,7 +34,7 @@ pub struct GameState {
     brush_type: BrushType,
     zone_type: ZoneType,
     grid_enabled: bool,
-    brush_enabled: bool
+    brush_enabled: bool,
 }
 
 fn main() {
@@ -33,11 +43,11 @@ fn main() {
             brush_type: BrushType::Road,
             zone_type: ZoneType::Residential,
             grid_enabled: false,
-            brush_enabled: false
+            brush_enabled: false,
         })
         .add_message::<BrushChanged>()
         .add_message::<SetRoadBoundary>()
-        .add_plugins((DefaultPlugins))
+        .add_plugins(DefaultPlugins)
         .add_plugins(EntropyPlugin::<WyRand>::default())
         .add_plugins(DebugPlugin)
         .add_plugins(EguiPlugin::default())
