@@ -1,8 +1,8 @@
 #![allow(unused)]
 
 use bevy::{math::bool, prelude::*, text::TextPlugin};
-use bevy_egui::EguiPlugin;
-use bevy_inspector_egui::{prelude::*, quick::WorldInspectorPlugin};
+use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*};
+use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use bevy_rand::{plugin::EntropyPlugin, prelude::WyRand};
 mod asset_loader;
 mod brush;
@@ -23,7 +23,7 @@ use crate::{
     camera::CameraPlugin,
     citizens::PopulationPlugin,
     debug::DebugPlugin,
-    paths::{RoadPlugin, SetRoadBoundary},
+    paths::{PathsPlugin, SetPathBoundary},
     ui::UiPlugin,
     world::WorldPlugin,
     zoning::ZoneType,
@@ -36,6 +36,8 @@ pub struct GameState {
     grid_enabled: bool,
     brush_enabled: bool,
 }
+#[derive(Resource)]
+pub struct SimulSpeed(f32);
 
 fn main() {
     App::new()
@@ -43,10 +45,11 @@ fn main() {
             brush_type: BrushType::Road,
             zone_type: ZoneType::Residential,
             grid_enabled: false,
-            brush_enabled: false,
+            brush_enabled: true,
         })
+        .insert_resource(SimulSpeed(1.0))
         .add_message::<BrushChanged>()
-        .add_message::<SetRoadBoundary>()
+        .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
         .add_plugins(EntropyPlugin::<WyRand>::default())
         .add_plugins(DebugPlugin)
@@ -59,6 +62,6 @@ fn main() {
         .add_plugins(BuildingPlugin)
         .add_plugins(UiPlugin)
         .add_plugins(AssetLoaderPlugin)
-        .add_plugins(RoadPlugin)
+        .add_plugins(PathsPlugin)
         .run();
 }

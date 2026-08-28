@@ -15,7 +15,7 @@ use crate::{
 const UI_PADDING: f32 = 20.0;
 const BUTTON_PADDING: f32 = 5.0;
 
-#[derive(Component)]
+#[derive(Component, Clone, Default)]
 struct NotificationMarker;
 
 #[derive(Message)]
@@ -24,11 +24,10 @@ struct NotificationEmitted(String);
 #[derive(Component)]
 pub struct GridMarker;
 
-fn button() -> impl Scene {
+fn button(text: String) -> impl Scene {
     bsn! {
       Button
-      Node {
-        width: px(150),
+    Node {
         height: px(65),
         border: UiRect::all(px(5)),
         justify_content: JustifyContent::Center,
@@ -38,7 +37,7 @@ fn button() -> impl Scene {
       BackgroundColor(Color::BLACK)
       Children [
         (
-          Text::new("Button")
+          Text::new(text)
           TextColor(Color::srgb(0.9, 0.9, 0.9))
           TextShadow::default()
         )
@@ -46,12 +45,50 @@ fn button() -> impl Scene {
     }
 }
 fn notification_builder() -> impl Scene {
-    bsn!{
-        Node {} Children {
+    bsn! {
+        Node {} Children [
             NotificationMarker
-            Text::new("NotificationContent")
+            Text::new("Button")
+        ]
+    }
+}
 
+fn menu() -> impl Scene {
+    bsn! {
+        Node {
+            width: percent(100),
+            row_gap: px(20),
+            height: px(400)
+            display: Display::Flex,
+            flex_direction: FlexDirection::Row
         }
+        BackgroundColor(Color::srgba(0.6, 0.6, 0.6, 0.8))
+        Children [
+            button("ROAD".into())
+            button("ELEC".into())
+            button("WAT".into())
+        ]
+    }
+}
+fn submenu() -> impl Scene {
+    bsn! {
+        Node {
+            width: percent(100),
+            height: px(400)
+        }
+        BackgroundColor(Color::srgba(0.4, 0.4, 0.4, 0.8))
+    }
+}
+fn bottom_panel() -> impl Scene {
+    bsn! {
+        Node {
+            width: percent(100),
+            border_radius: px(35),
+        }
+        Children [
+            submenu()
+            menu()
+        ]
     }
 }
 fn layout() -> impl Scene {
@@ -62,8 +99,9 @@ fn layout() -> impl Scene {
             align_items: AlignItems::FlexEnd,
             justify_content: JustifyContent::Start
         } Children [
-            button()
-            notification_builder()
+            bottom_panel()
+            // button()
+            // notification_builder()
         ]
     }
 }
@@ -109,7 +147,6 @@ fn button_system(
             }
             Interaction::None => {
                 input_focus.clear();
-                **text = "B".to_string();
                 *color = NORMAL_BUTTON.into();
                 *border_color = BorderColor::all(Color::BLACK);
             }
@@ -134,9 +171,7 @@ fn create_grid(
     return;
 }
 fn create_notification(mut notification_events: MessageReader<NotificationEmitted>) {
-    for evt in notification_events.read() {
-
-    }
+    for evt in notification_events.read() {}
 }
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {

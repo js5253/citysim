@@ -7,8 +7,8 @@ use fake::{
     locales::EN,
 };
 pub struct BuildingPlugin;
-
-enum DestinationType {
+#[derive(PartialEq)]
+pub enum DestinationType {
     SCHOOL,
     WORKPLACE,
     HOME,
@@ -16,7 +16,7 @@ enum DestinationType {
 #[derive(Component)]
 pub struct Building;
 #[derive(Component)]
-pub struct Destination(DestinationType);
+pub struct Destination(pub DestinationType);
 
 #[derive(Component)]
 pub struct School;

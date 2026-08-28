@@ -4,7 +4,7 @@ use bevy::prelude::*;
 pub struct SceneAssets {
     pub building_one: Handle<WorldAsset>,
     pub citizen_one: Handle<WorldAsset>,
-    pub road: Handle<WorldAsset>
+    pub road: Handle<WorldAsset>,
 }
 pub struct AssetLoaderPlugin;
 impl Plugin for AssetLoaderPlugin {
@@ -18,5 +18,6 @@ fn load_assets(mut scene_assets: ResMut<SceneAssets>, asset_server: Res<AssetSer
         citizen_one: asset_server.load("Player.glb#Scene0"),
         building_one: asset_server.load("Building.glb#Scene0"),
         road: asset_server.load("Road.glb#Scene0"),
+
     }
 }

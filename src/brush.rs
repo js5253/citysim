@@ -4,7 +4,7 @@ use crate::{
     GameState,
     asset_loader::SceneAssets,
     building::Building,
-    paths::{Road, RoadGrid, SetRoadBoundary},
+    paths::{Road, RoadGrid, SetPathBoundary},
     ui::GridMarker,
     world::Ground,
 };
@@ -77,7 +77,7 @@ fn handle_brush_press(
     state: Res<GameState>,
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<ColorMaterial>>,
-    mut road_boundary_writer: MessageWriter<SetRoadBoundary>,
+    mut road_boundary_writer: MessageWriter<SetPathBoundary>,
 ) {
     let Some(cursor_position) = window.cursor_position() else {
         return;
@@ -87,7 +87,6 @@ fn handle_brush_press(
     let Ok(ray) = camera.viewport_to_world(camera_transform, cursor_position) else {
         return;
     };
-
     let Some(distance) =
         ray.intersect_plane(ground.translation(), InfinitePlane3d::new(ground.up()))
     else {
@@ -97,7 +96,19 @@ fn handle_brush_press(
     if state.brush_enabled && mouse.just_pressed(MouseButton::Left) {
         match state.brush_type {
             BrushType::Road => {
-                road_boundary_writer.write(SetRoadBoundary(point.xy()));
+                road_boundary_writer.write(SetPathBoundary(point.xy()));
+
+                commands.spawn((
+                    WorldAssetRoot(scene_assets.road.clone()),
+                    Building,
+                    Transform {
+                        translation: Vec3::new(point.x, point.y, 0.0),
+                        ..default()
+                    },
+                ));
+
+                // here, write code for previewing the road - can be similar to actual paths.rs code,
+                // just with a PathPreviewMarker and less visual prominence
             }
             BrushType::Building => {}
             _ => {}
@@ -109,7 +120,11 @@ fn move_brush(
     ground: Single<&GlobalTransform, With<Ground>>,
     windows: Query<&Window>,
     mut gizmos: Gizmos,
+    mut materials: ResMut<Assets<StandardMaterial>>,
+    mut meshes: ResMut<Assets<Mesh>>,
+    mut evr_cursor: MessageReader<CursorMoved>,
 ) {
+    for evt in evr_cursor.read() {}
 }
 
 impl Plugin for BrushPlugin {

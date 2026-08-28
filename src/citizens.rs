@@ -9,7 +9,7 @@ use fake::{
 };
 use rand::Rng;
 
-use crate::{asset_loader::SceneAssets, building::Home, util::Alias};
+use crate::{asset_loader::SceneAssets, building::{Building, Destination, DestinationType, Home}, util::Alias};
 
 const CITIZEN_COUNT: usize = 5;
 
@@ -62,10 +62,10 @@ fn spawn_citizen(
     mut reader: MessageReader<CitizenSpawnRequested>,
     scene_assets: Res<SceneAssets>,
     mut commands: Commands,
-    available_homes: Query<Entity, With<Home>>,
+    available_homes: Query<(Entity, &Destination), With<Building>>,
     mut q_source: Single<&mut WyRand>,
 ) {
-    let available_homes: Vec<Entity> = available_homes.iter().collect();
+    let available_homes: Vec<Entity> = available_homes.iter().filter(|(_, destination)| destination.0 == DestinationType::HOME).map(|item| item.0).collect();
     let name: String = Name(EN).fake();
     for event in reader.read() {
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
