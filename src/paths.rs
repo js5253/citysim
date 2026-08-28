@@ -7,7 +7,6 @@ pub struct PathsPlugin;
 
 impl Plugin for PathsPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, create_materials);
         app.add_systems(Update, redraw_potential_road);
     }
 }
@@ -51,15 +50,17 @@ fn redraw_potential_road(
     if let Some(boundary) = road_start_message.read().next() {
         // TODO: check here if placing the road is possible before putting it
         let placing_road_possible: bool = true;
-        if prev_road_boundary.is_some() {
-            dbg!("Spawning at: ", *prev_road_boundary, boundary);
+        if let Some(dimensions) = *prev_road_boundary {
+            let scale = Vec2::abs(boundary.0 - dimensions);
+            dbg!(dimensions, boundary);
             commands.spawn(RoadBundle {
                 mesh: WorldAssetRoot(scene_assets.road.clone()),
                 alias: Alias(StreetName().fake()),
                 road: Road,
                 routable: Routable,
                 transform: Transform {
-                    translation: Vec3::new(boundary.0.x, boundary.0.y, 0.0),
+                    translation: Vec3::new(dimensions.x, dimensions.y, 0.0),
+                    scale: Vec3::new(scale.x, scale.y, 10.0),
                     ..default()
                 },
             });

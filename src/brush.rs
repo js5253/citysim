@@ -6,15 +6,20 @@ use crate::{
     building::Building,
     paths::{Road, RoadGrid, SetPathBoundary},
     ui::GridMarker,
+    util::get_distance_to_cursor,
     world::Ground,
 };
-use bevy::{input::mouse::MouseButtonInput, picking::window, prelude::*};
+use bevy::{
+    color::palettes::css::RED, input::mouse::MouseButtonInput, picking::window, prelude::*,
+};
 #[derive(Clone, PartialEq, Reflect)]
 pub enum BrushType {
     Road,
     Building,
     Zone,
 }
+#[derive(Component)]
+pub struct PreviewMarker;
 
 #[derive(Message)]
 pub struct BrushChanged(pub BrushType);
@@ -28,6 +33,7 @@ fn spawn_brush(
     mut materials: ResMut<Assets<StandardMaterial>>,
     mut state: ResMut<GameState>,
     scene_assets: Res<SceneAssets>,
+    mut meshes: ResMut<Assets<Mesh>>,
 ) {
     // let's try to use local state as much as possible
     commands.spawn((
@@ -43,6 +49,21 @@ fn spawn_brush(
             }),
             ..default()
         })),
+    ));
+    commands.spawn((
+        // WorldAssetRoot(scene_assets.road.clone()),
+        PreviewMarker,
+        Mesh3d(meshes.add(Cuboid::default())),
+        MeshMaterial3d(materials.add(StandardMaterial {
+            base_color: RED.into(),
+            ..Default::default()
+        })),
+        Building,
+        Visibility::Hidden,
+        Transform {
+            translation: Vec3::new(0., 0., 0.0),
+            ..default()
+        },
     ));
 }
 fn on_brush_change(
@@ -75,37 +96,24 @@ fn handle_brush_press(
     ground: Single<&GlobalTransform, With<Ground>>,
     camera_query: Single<(&Camera, &GlobalTransform)>,
     state: Res<GameState>,
-    mut meshes: ResMut<Assets<Mesh>>,
-    mut materials: ResMut<Assets<ColorMaterial>>,
     mut road_boundary_writer: MessageWriter<SetPathBoundary>,
+    mut item: Single<(&Mesh3d, &mut Transform, &mut Visibility), With<PreviewMarker>>,
 ) {
-    let Some(cursor_position) = window.cursor_position() else {
-        return;
-    };
-    let (camera, camera_transform) = *camera_query;
-
-    let Ok(ray) = camera.viewport_to_world(camera_transform, cursor_position) else {
-        return;
-    };
-    let Some(distance) =
-        ray.intersect_plane(ground.translation(), InfinitePlane3d::new(ground.up()))
-    else {
-        return;
-    };
-    let point = ray.get_point(distance);
-    if state.brush_enabled && mouse.just_pressed(MouseButton::Left) {
+    if let Some(dist) = get_distance_to_cursor(&window, &camera_query, &ground)
+        && state.brush_enabled
+        && mouse.just_pressed(MouseButton::Left)
+    {
         match state.brush_type {
             BrushType::Road => {
-                road_boundary_writer.write(SetPathBoundary(point.xy()));
-
-                commands.spawn((
-                    WorldAssetRoot(scene_assets.road.clone()),
-                    Building,
-                    Transform {
-                        translation: Vec3::new(point.x, point.y, 0.0),
-                        ..default()
-                    },
-                ));
+                let Some(dist) = get_distance_to_cursor(&window, &camera_query, &ground) else {
+                    return;
+                };
+                road_boundary_writer.write(SetPathBoundary(dist.xy()));
+                if (*item.2 == Visibility::Visible) {
+                    *item.2 = Visibility::Hidden;
+                } else {
+                    *item.2 = Visibility::Visible;
+                }
 
                 // here, write code for previewing the road - can be similar to actual paths.rs code,
                 // just with a PathPreviewMarker and less visual prominence
@@ -118,13 +126,17 @@ fn handle_brush_press(
 fn move_brush(
     camera_query: Single<(&Camera, &GlobalTransform)>,
     ground: Single<&GlobalTransform, With<Ground>>,
-    windows: Query<&Window>,
+    window: Single<&Window>,
     mut gizmos: Gizmos,
-    mut materials: ResMut<Assets<StandardMaterial>>,
-    mut meshes: ResMut<Assets<Mesh>>,
+    mut item: Single<(&Mesh3d, &mut Transform), With<PreviewMarker>>,
     mut evr_cursor: MessageReader<CursorMoved>,
 ) {
-    for evt in evr_cursor.read() {}
+    for evt in evr_cursor.read() {
+        let Some(dist) = get_distance_to_cursor(&window, &camera_query, &ground) else {
+            return;
+        };
+        item.1.scale.x = dist.x.abs();
+    }
 }
 
 impl Plugin for BrushPlugin {

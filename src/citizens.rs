@@ -87,7 +87,9 @@ fn spawn_citizen(
     }
 }
 fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {}
+fn update_citizens() {
 
+}
 pub struct PopulationPlugin;
 
 impl Plugin for PopulationPlugin {
@@ -96,6 +98,7 @@ impl Plugin for PopulationPlugin {
         app.add_message::<CitizenSpawnRequested>();
         app.add_systems(PostStartup, spawn_initial_citizens);
         app.add_systems(Update, spawn_citizen);
+        app.add_systems(FixedUpdate, update_citizens);
         app.add_systems(Update, print_time.run_if(on_timer(Duration::from_secs(5))));
         app.insert_resource(Time::<Virtual>::from_max_delta(Duration::from_secs(10)));
     }
