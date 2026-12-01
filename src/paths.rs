@@ -52,15 +52,16 @@ fn redraw_potential_road(
         let placing_road_possible: bool = true;
         if let Some(dimensions) = *prev_road_boundary {
             let scale = Vec2::abs(boundary.0 - dimensions);
-            dbg!(dimensions, boundary);
+            let tiles = scale.x.round();
+            dbg!(dimensions);
             commands.spawn(RoadBundle {
                 mesh: WorldAssetRoot(scene_assets.road.clone()),
                 alias: Alias(StreetName().fake()),
                 road: Road,
                 routable: Routable,
                 transform: Transform {
-                    translation: Vec3::new(dimensions.x, dimensions.y, 0.0),
-                    scale: Vec3::new(scale.x, scale.y, 10.0),
+                    translation: Vec3::new(dimensions.x, 1.0, dimensions.y),
+                    scale: Vec3::new(scale.x, 1.0, 10.0),
                     ..default()
                 },
             });

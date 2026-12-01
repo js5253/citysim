@@ -20,6 +20,8 @@ pub enum BrushType {
 }
 #[derive(Component)]
 pub struct PreviewMarker;
+#[derive(Component)]
+pub struct BrushBoundary(Vec2);
 
 #[derive(Message)]
 pub struct BrushChanged(pub BrushType);
@@ -105,10 +107,11 @@ fn handle_brush_press(
     {
         match state.brush_type {
             BrushType::Road => {
+                item.1.translation.x = 3.0;
                 let Some(dist) = get_distance_to_cursor(&window, &camera_query, &ground) else {
                     return;
                 };
-                road_boundary_writer.write(SetPathBoundary(dist.xy()));
+                road_boundary_writer.write(SetPathBoundary(dist.xz()));
                 if (*item.2 == Visibility::Visible) {
                     *item.2 = Visibility::Hidden;
                 } else {
@@ -132,6 +135,7 @@ fn move_brush(
     mut evr_cursor: MessageReader<CursorMoved>,
 ) {
     for evt in evr_cursor.read() {
+        // dbg!(evt);
         let Some(dist) = get_distance_to_cursor(&window, &camera_query, &ground) else {
             return;
         };

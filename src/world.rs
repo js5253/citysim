@@ -12,14 +12,12 @@ fn spawn_world(
     mut meshes: ResMut<Assets<Mesh>>,
     mut materials: ResMut<Assets<StandardMaterial>>,
 ) {
-    // plane
     commands.spawn((
         Mesh3d(meshes.add(Plane3d::default().mesh().size(WORLD_SIZE, WORLD_SIZE))),
         MeshMaterial3d(materials.add(Color::srgb(0.3, 0.5, 0.3))),
         Ground,
     ));
 
-    // light
     commands.spawn((
         Mesh2d(meshes.add(Mesh::from(Circle::new(1.0)))),
         DirectionalLight::default(),

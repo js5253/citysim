@@ -1,0 +1,24 @@
+stages = [
+    kid,
+    teen,
+    adult
+]
+adult.lifepath = [
+    family_person,
+    young_adult,
+    hedonist,
+    working_person
+]
+
+occupations = [
+    "Accountant",
+    "Civil Engineer",
+    "Data Analyst",
+    "Busker",
+    "",
+    "Graphic Designer",
+    "Doctor",
+    "Nurse"
+    "Office Worker", # General term; should prolly customize later
+    "Teacher"
+]

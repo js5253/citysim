@@ -19,7 +19,7 @@ fn spawn_camera(mut commands: Commands) {
             order: 1,
             ..Default::default()
         },
-        Transform::from_xyz(15.0, 5.0, 15.0).looking_at(Vec3::ZERO, Vec3::Y),
+        Transform::from_xyz(15.0, 20.0, 15.0).looking_at(Vec3::ZERO, Vec3::Y),
     ));
 }
 fn handle_keyboard(

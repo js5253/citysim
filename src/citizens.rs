@@ -9,11 +9,11 @@ use fake::{
 };
 use rand::Rng;
 
-use crate::{asset_loader::SceneAssets, building::{Building, Destination, DestinationType, Home}, util::Alias};
+use crate::{asset_loader::SceneAssets, building::{AfterBuildingSpawn, Building, Destination, DestinationType, Home}, util::Alias};
 
 const CITIZEN_COUNT: usize = 5;
 
-#[derive(Component, Debug)]
+#[derive(Component, Debug, Reflect)]
 pub struct Citizen;
 
 #[derive(Component, Debug)]
@@ -41,13 +41,16 @@ fn spawn_initial_citizens(
         println!("Spawning Individual {}", citizen_name);
 
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
+        if available_homes.is_empty() {
+            panic!("No homes for individuals!")
+        }
         commands.spawn((
             Citizen,
-            // LivesIn(
-            //     *available_homes
-            //         .get(q_source.random_range(0..available_homes.len()))
-            //         .unwrap(),
-            // ),
+            LivesIn(
+                *available_homes
+                    .get(q_source.random_range(0..available_homes.len() - 1))
+                    .unwrap(),
+            ),
             Alias(citizen_name),
             Happiness(100.),
             WorldAssetRoot(scene_assets.citizen_one.clone()),
@@ -96,7 +99,8 @@ impl Plugin for PopulationPlugin {
     fn build(&self, app: &mut App) {
         println!("Initializing population");
         app.add_message::<CitizenSpawnRequested>();
-        app.add_systems(PostStartup, spawn_initial_citizens);
+        // app.configure_sets(PostStartup, (spawn_initial_citizens.in_set(AfterBuildingSpawn)));
+        app.add_systems(PostStartup, spawn_initial_citizens.after(AfterBuildingSpawn));
         app.add_systems(Update, spawn_citizen);
         app.add_systems(FixedUpdate, update_citizens);
         app.add_systems(Update, print_time.run_if(on_timer(Duration::from_secs(5))));

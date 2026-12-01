@@ -7,7 +7,7 @@ use fake::{
     locales::EN,
 };
 pub struct BuildingPlugin;
-#[derive(PartialEq)]
+#[derive(PartialEq, Debug)]
 pub enum DestinationType {
     SCHOOL,
     WORKPLACE,
@@ -24,8 +24,11 @@ pub struct School;
 #[derive(Component)]
 pub struct Workplace;
 
-#[derive(Component)]
+#[derive(Component, Reflect)]
 pub struct Home;
+
+#[derive(SystemSet, Clone, PartialEq, Eq, Hash, Debug)]
+pub struct AfterBuildingSpawn;
 
 #[derive(Bundle)]
 struct BuildingBundle {
@@ -33,6 +36,7 @@ struct BuildingBundle {
     transform: Transform,
     building: Building,
     alias: Alias,
+    home: Home
 }
 
 fn spawn_buildings(
@@ -51,25 +55,27 @@ fn spawn_building(
     scene_assets: &Res<SceneAssets>,
 ) {
     let building_name: String = StreetName(EN).fake();
-    println!("Spawning Building {}", building_name);
     let random_type = &q_source.random_range(0..=2);
-
     let destination_type = match random_type {
         0 => DestinationType::HOME,
         1 => DestinationType::SCHOOL,
         2 => DestinationType::WORKPLACE,
         _ => panic!("Error"),
     };
+
+    println!("Spawning Building {} - {:?}", building_name, destination_type);
+
     commands.spawn(BuildingBundle {
         building: Building,
         destination: Destination(destination_type),
         transform: Transform::default(),
-        alias: Alias(String::from(building_name)),
+        alias: Alias(building_name),
+        home: Home
     });
 }
 impl Plugin for BuildingPlugin {
     fn build(&self, app: &mut App) {
         app.register_type::<Alias>();
-        app.add_systems(Startup, spawn_buildings);
+        app.add_systems(Startup, spawn_buildings.in_set(AfterBuildingSpawn));
     }
 }

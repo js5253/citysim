@@ -1,8 +1,8 @@
 #![allow(unused)]
 
-use bevy::{math::bool, prelude::*, text::TextPlugin};
-use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*};
+use bevy::{prelude::*, text::TextPlugin};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
+use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*};
 use bevy_rand::{plugin::EntropyPlugin, prelude::WyRand};
 mod asset_loader;
 mod brush;
@@ -16,6 +16,8 @@ mod ui;
 mod util;
 mod world;
 mod zoning;
+use crate::building::Home;
+use crate::citizens::Citizen;
 use crate::{
     asset_loader::AssetLoaderPlugin,
     brush::{BrushChanged, BrushPlugin, BrushType},
@@ -35,22 +37,36 @@ pub struct GameState {
     zone_type: ZoneType,
     grid_enabled: bool,
     brush_enabled: bool,
+    game_stage: GameStage,
 }
 #[derive(Resource)]
 pub struct SimulSpeed(f32);
+
+#[derive(Resource)]
+pub enum GameStage {
+    Loading,
+    InMenu,
+    Playing,
+    Paused,
+}
 
 fn main() {
     App::new()
         .insert_resource(GameState {
             brush_type: BrushType::Road,
+            game_stage: GameStage::Loading,
             zone_type: ZoneType::Residential,
             grid_enabled: false,
             brush_enabled: true,
         })
+        .register_type::<Citizen>()
+        .register_type::<Home>()
         .insert_resource(SimulSpeed(1.0))
         .add_message::<BrushChanged>()
         .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
+        .add_plugins(bevy_svg::prelude::SvgPlugin)
+        .add_plugins(BuildingPlugin)
         .add_plugins(EntropyPlugin::<WyRand>::default())
         .add_plugins(DebugPlugin)
         .add_plugins(EguiPlugin::default())
@@ -59,9 +75,36 @@ fn main() {
         .add_plugins(CameraPlugin)
         .add_plugins(BrushPlugin)
         .add_plugins(WorldPlugin)
-        .add_plugins(BuildingPlugin)
         .add_plugins(UiPlugin)
         .add_plugins(AssetLoaderPlugin)
         .add_plugins(PathsPlugin)
         .run();
+}
+
+fn create_test_app() -> App {
+    let mut app = App::new();
+
+    app.add_plugins(DefaultPlugins)
+        .add_plugins(AssetLoaderPlugin)
+        .add_plugins(EntropyPlugin::<WyRand>::default())
+        .add_plugins(PopulationPlugin);
+    app.insert_resource(ButtonInput::<KeyCode>::default());
+    app.insert_resource(GameState {
+        brush_type: BrushType::Road,
+        game_stage: GameStage::Loading,
+        zone_type: ZoneType::Residential,
+        grid_enabled: false,
+        brush_enabled: true,
+    })
+    .insert_resource(SimulSpeed(1.0));
+
+    app.world_mut().spawn(Window::default());
+    app.update();
+    app
+}
+#[test]
+fn test_found_route() {
+    let mut app = create_test_app();
+    let actual = app.world_mut().query::<&Citizen>().single(app.world());
+    assert!(actual.is_ok());
 }
