@@ -1,28 +1,81 @@
 use bevy::prelude::*;
+use serde::Deserialize;
 
 #[derive(Resource, Debug, Default)]
 pub struct SceneAssets {
-    pub building_one: Handle<WorldAsset>,
-    pub citizen_archetypes: Handle<WorldAsset>,
-    pub citizen_one: Handle<WorldAsset>,
-    pub road: Handle<WorldAsset>,
-    pub loading_spinner: Handle<WorldAsset>
-
+    pub citizen_archetypes: Handle<CitizenArchetypeFile>,
+    pub citizens: Vec<Handle<WorldAsset>>,
+    pub roads: Vec<Handle<WorldAsset>>,
+    pub buildings: Vec<Handle<WorldAsset>>,
+    pub loading_spinner: Handle<WorldAsset>,
 }
 pub struct AssetLoaderPlugin;
 impl Plugin for AssetLoaderPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SceneAssets>()
-        .add_systems(Startup, load_assets);
+            .add_systems(Startup, load_asset_manifests).add_systems(Update, load_assets);
     }
 }
-fn load_assets(mut scene_assets: ResMut<SceneAssets>, asset_server: Res<AssetServer>) {
+fn load_assets(
+    mut ev_asset: MessageReader<AssetEvent<AssetListManifest>>,
+    mut assets: ResMut<Assets<AssetListManifest>>,
+    mut scene_assets: ResMut<SceneAssets>,
+    asset_server: Res<AssetServer>,
+) {
+    for ev in ev_asset.read() {
+        if let AssetEvent::LoadedWithDependencies { id } = ev {
+            let Some(manifest) = assets.get(*id) else {
+                continue;
+            };
+
+            match manifest.title.as_str() {
+                "roads" => {
+                    manifest.items.iter().for_each(|item| {
+                        scene_assets
+                            .roads
+                            .push(asset_server.load(item.model.clone()));
+                    });
+                }
+                "buildings" => {
+                    manifest.items.iter().for_each(|item| {
+                        scene_assets
+                            .buildings
+                            .push(asset_server.load(item.model.clone()));
+                    });
+                }
+                manifest_type => {
+                    info!("Unknown manifest type {} ", manifest_type);
+                }
+            }
+        }
+    }
+}
+fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res<AssetServer>) {
+    let citizen_archetypes: Handle<CitizenArchetypeFile> =
+        asset_server.load("citizen_archetypes.toml");
+    let roads: Handle<AssetListManifest> = asset_server.load("roads/items.toml");
+    let mut citizens = Vec::new();
+    let mut buildings = Vec::new();
+    let mut roads = Vec::new();
+
     *scene_assets = SceneAssets {
         loading_spinner: asset_server.load("tube-spinner.svg"),
-        citizen_archetypes: asset_server.load("citizen_archetypes.toml"),
-        citizen_one: asset_server.load("Player.glb#Scene0"),
-        building_one: asset_server.load("Building.glb#Scene0"),
-        road: asset_server.load("Road.glb#Scene0"),
-
-    }
+        buildings,
+        citizens,
+        roads,
+        citizen_archetypes,
+    };
+    info!("Finished queuing up loading of asset manifests");
 }
+#[derive(Deserialize, Asset, Reflect)]
+pub struct AssetListManifest {
+    title: String,
+    items: Vec<AssetListing>,
+}
+#[derive(Deserialize, Reflect)]
+pub struct AssetListing {
+    name: String,
+    model: String,
+}
+#[derive(Deserialize, Asset, Reflect)]
+pub struct CitizenArchetypeFile {}

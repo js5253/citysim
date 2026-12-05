@@ -8,10 +8,12 @@ use fake::{
     locales::EN,
 };
 use rand::Rng;
+use serde::Deserialize;
 
 use crate::{asset_loader::SceneAssets, building::{AfterBuildingSpawn, Building, Destination, DestinationType, Home}, util::Alias};
 
 const CITIZEN_COUNT: usize = 5;
+
 
 #[derive(Component, Debug, Reflect)]
 pub struct Citizen;
@@ -35,7 +37,6 @@ fn spawn_initial_citizens(
     available_homes: Query<Entity, With<Home>>,
 ) {
     let available_homes: Vec<Entity> = available_homes.iter().collect();
-    //TODO global rng
     for _ in 0..=CITIZEN_COUNT {
         let citizen_name: String = Name(EN).fake();
         println!("Spawning Individual {}", citizen_name);
@@ -44,22 +45,31 @@ fn spawn_initial_citizens(
         if available_homes.is_empty() {
             panic!("No homes for individuals!")
         }
-        commands.spawn((
-            Citizen,
-            LivesIn(
+        commands.spawn(CitizenBundle {
+            citizen: Citizen,
+            lives_in: LivesIn(
                 *available_homes
                     .get(q_source.random_range(0..available_homes.len() - 1))
                     .unwrap(),
             ),
-            Alias(citizen_name),
-            Happiness(100.),
-            WorldAssetRoot(scene_assets.citizen_one.clone()),
-            Transform {
+            alias: Alias(citizen_name),
+            happiness: Happiness(100.),
+            asset_root: WorldAssetRoot(scene_assets.citizens.first().unwrap().clone()),
+            transform: Transform {
                 translation: 40. * pos,
                 ..default()
             },
-        ));
+        });
     }
+}
+#[derive(Bundle)]
+struct CitizenBundle {
+    citizen: Citizen,
+    alias: Alias,
+    lives_in: LivesIn,
+    happiness: Happiness,
+    asset_root: WorldAssetRoot,
+    transform: Transform
 }
 fn spawn_citizen(
     mut reader: MessageReader<CitizenSpawnRequested>,
@@ -72,21 +82,21 @@ fn spawn_citizen(
     let name: String = Name(EN).fake();
     for event in reader.read() {
         let pos = Vec3::new(q_source.random(), 5., q_source.random());
-        commands.spawn((
-            Citizen,
-            Alias(name.clone()),
-            LivesIn(
+        commands.spawn(CitizenBundle {
+            citizen: Citizen,
+            alias: Alias(name.clone()),
+            lives_in: LivesIn(
                 *available_homes
                     .get(q_source.random_range(0..available_homes.len()))
                     .unwrap(),
             ),
-            Happiness(100.),
-            WorldAssetRoot(scene_assets.citizen_one.clone()),
-            Transform {
+            happiness: Happiness(100.),
+            asset_root: WorldAssetRoot(scene_assets.citizens.get(0).unwrap().clone()),
+            transform: Transform {
                 translation: 40. * pos,
                 ..default()
             },
-        ));
+        });
     }
 }
 fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {}

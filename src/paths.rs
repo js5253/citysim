@@ -55,7 +55,7 @@ fn redraw_potential_road(
             let tiles = scale.x.round();
             dbg!(dimensions);
             commands.spawn(RoadBundle {
-                mesh: WorldAssetRoot(scene_assets.road.clone()),
+                mesh: WorldAssetRoot(scene_assets.roads.get(0).unwrap().clone()),
                 alias: Alias(StreetName().fake()),
                 road: Road,
                 routable: Routable,

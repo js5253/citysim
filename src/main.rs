@@ -16,6 +16,7 @@ mod ui;
 mod util;
 mod world;
 mod zoning;
+use crate::asset_loader::{AssetListManifest, CitizenArchetypeFile};
 use crate::building::Home;
 use crate::citizens::Citizen;
 use crate::{
@@ -37,6 +38,7 @@ pub struct GameState {
     zone_type: ZoneType,
     grid_enabled: bool,
     brush_enabled: bool,
+    // loaded: bool,
     game_stage: GameStage,
 }
 #[derive(Resource)]
@@ -53,15 +55,18 @@ pub enum GameStage {
 fn main() {
     App::new()
         .insert_resource(GameState {
+            // loaded: false,
             brush_type: BrushType::Road,
             game_stage: GameStage::Loading,
             zone_type: ZoneType::Residential,
             grid_enabled: false,
             brush_enabled: true,
         })
+        .init_asset::<CitizenArchetypeFile>()
         .register_type::<Citizen>()
         .register_type::<Home>()
         .insert_resource(SimulSpeed(1.0))
+        .add_message::<AssetEvent<AssetListManifest>>()
         .add_message::<BrushChanged>()
         .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
@@ -88,6 +93,7 @@ fn create_test_app() -> App {
         .add_plugins(AssetLoaderPlugin)
         .add_plugins(EntropyPlugin::<WyRand>::default())
         .add_plugins(PopulationPlugin);
+    app.init_asset::<CitizenArchetypeFile>();
     app.insert_resource(ButtonInput::<KeyCode>::default());
     app.insert_resource(GameState {
         brush_type: BrushType::Road,

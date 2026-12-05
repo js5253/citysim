@@ -3,7 +3,15 @@ stages = [
     teen,
     adult
 ]
-adult.lifepath = [
+
+[kid]
+family_affinity: 95
+
+[teen]
+family_affinity: 60
+
+[adult]
+lifepath = [
     family_person,
     young_adult,
     hedonist,
@@ -15,7 +23,7 @@ occupations = [
     "Civil Engineer",
     "Data Analyst",
     "Busker",
-    "",
+    "Warehouse Worker",
     "Graphic Designer",
     "Doctor",
     "Nurse"

@@ -210,7 +210,7 @@ fn button_system(
         //     *border_color = BorderColor::all(Color::BLACK);
     }
 }
-fn scene(mut assets: Res<AssetServer>) -> impl SceneList {
+fn scene() -> impl SceneList {
     let stage = GameStage::InMenu;
     let mut a: Vec<Box<dyn Scene>> = Vec::new();
     match stage {
@@ -236,14 +236,18 @@ fn playing_ui() -> Box<dyn Scene> {
 fn paused_ui() -> Box<dyn Scene> {
     Box::new(bsn! {})
 }
-fn loading_screen(scene_assets: Res<SceneAssets>) -> Box<dyn Scene> {
-    let loading_spinner = scene_assets.loading_spinner.path().unwrap();
+fn loading_screen() -> Box<dyn Scene> {
+    println!("Creating Loadign Screen");
+    // let loading_spinner = scene_assets.loading_spinner.path().unwrap();
     Box::new(bsn! {
         Node {
 
         } Children [
-            Svg3d(loading_spinner)
+            Svg3d("tube-spinner.svg")
             Origin::Center
+            Transform
+            --
+            Text("Loading...")
         Transform {
             translation: {Vec3::new(0.0, 0.0, -600.0)}
         }
@@ -277,7 +281,7 @@ fn on_loading_state_change(event: On<LoadingStateChange>, state: Res<GameState>,
             a.push(main_menu_ui());
         }
         GameStage::Loading => {
-            a.push(loading_screen(assets));
+            a.push(loading_screen());
         }
         GameStage::Paused => {
             a.push(paused_ui());

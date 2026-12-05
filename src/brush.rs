@@ -41,7 +41,7 @@ fn spawn_brush(
     commands.spawn((
         Brush(BrushType::Road),
         Transform::default(),
-        WorldAssetRoot(scene_assets.road.clone()),
+        WorldAssetRoot(scene_assets.roads.get(0).unwrap().clone()),
         MeshMaterial3d(materials.add(StandardMaterial {
             base_color: Color::LinearRgba(LinearRgba {
                 red: 0.8,
@@ -79,7 +79,7 @@ fn on_brush_change(
         // this code SUCKS. but oh well.
         commands
             .entity(*brush)
-            .insert(WorldAssetRoot(scene_assets.road.clone()));
+            .insert(WorldAssetRoot(scene_assets.roads.get(0).unwrap().clone()));
         state.brush_type = event.0.clone();
     }
 }
