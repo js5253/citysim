@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 
 use crate::{
-    GameState,
+    GameConfig,
     citizens::{Citizen, CitizenSpawnRequested, Happiness, LivesIn},
     paths::Routable,
 };
@@ -16,7 +16,7 @@ impl Plugin for DebugPlugin {
 
 fn create_ui(
     mut contexts: EguiContexts,
-    mut state: ResMut<GameState>,
+    mut state: ResMut<GameConfig>,
     citizens: Query<(&Happiness, &LivesIn, Entity), With<Citizen>>,
     paths: Query<(Entity), With<Routable>>,
     mut citizen_writer: MessageWriter<CitizenSpawnRequested>,

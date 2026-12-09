@@ -13,8 +13,12 @@ pub struct AssetLoaderPlugin;
 impl Plugin for AssetLoaderPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SceneAssets>()
-            .add_systems(Startup, load_asset_manifests).add_systems(Update, load_assets);
+            .add_systems(Startup, load_asset_manifests)
+            .add_systems(Update, load_assets);
     }
+}
+fn check_when_assets_changed() {
+
 }
 fn load_assets(
     mut ev_asset: MessageReader<AssetEvent<AssetListManifest>>,
@@ -28,9 +32,10 @@ fn load_assets(
                 continue;
             };
 
-            match manifest.title.as_str() {
+            match manifest.title.to_lowercase().as_str() {
                 "roads" => {
                     manifest.items.iter().for_each(|item| {
+                        info!("Attempting to load: {}", item.name);
                         scene_assets
                             .roads
                             .push(asset_server.load(item.model.clone()));
@@ -52,14 +57,14 @@ fn load_assets(
 }
 fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res<AssetServer>) {
     let citizen_archetypes: Handle<CitizenArchetypeFile> =
-        asset_server.load("citizen_archetypes.toml");
-    let roads: Handle<AssetListManifest> = asset_server.load("roads/items.toml");
+        asset_server.load("citizen.archetype.toml");
+    let roads: Handle<AssetListManifest> = asset_server.load("roads.asset.toml");
     let mut citizens = Vec::new();
     let mut buildings = Vec::new();
     let mut roads = Vec::new();
 
     *scene_assets = SceneAssets {
-        loading_spinner: asset_server.load("tube-spinner.svg"),
+        loading_spinner: scene_assets.loading_spinner.clone(),
         buildings,
         citizens,
         roads,

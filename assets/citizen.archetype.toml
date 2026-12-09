@@ -1,0 +1,32 @@
+stages = [
+    "kid",
+    "teen",
+    "adult"
+]
+
+[kid]
+family_affinity = 95
+
+[teen]
+family_affinity = 60
+
+[adult]
+lifepath = [
+    "family_person",
+    "young_adult",
+    "hedonist",
+    "working_person"
+]
+
+occupations = [
+    "Accountant",
+    "Civil Engineer",
+    "Data Analyst",
+    "Busker",
+    "Warehouse Worker",
+    "Graphic Designer",
+    "Doctor",
+    "Nurse",
+    "Office Worker", # General term; should prolly customize later
+    "Teacher"
+]

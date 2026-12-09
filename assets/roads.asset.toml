@@ -1,0 +1,11 @@
+title = "roads"
+
+items = [
+    { name = "Basic Two-way Road",
+      model = "2WR.glb",
+    }
+]
+
+
+[building]
+# some example comment

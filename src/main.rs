@@ -4,6 +4,7 @@ use bevy::{prelude::*, text::TextPlugin};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*};
 use bevy_rand::{plugin::EntropyPlugin, prelude::WyRand};
+// use ui;
 mod asset_loader;
 mod brush;
 mod building;
@@ -31,21 +32,22 @@ use crate::{
     world::WorldPlugin,
     zoning::ZoneType,
 };
+use bevy_common_assets::toml::TomlAssetPlugin;
 
 #[derive(Resource)]
-pub struct GameState {
+pub struct GameConfig {
     brush_type: BrushType,
     zone_type: ZoneType,
     grid_enabled: bool,
     brush_enabled: bool,
     // loaded: bool,
-    game_stage: GameStage,
 }
 #[derive(Resource)]
 pub struct SimulSpeed(f32);
 
-#[derive(Resource)]
+#[derive(States, Clone, Copy, Default, Eq, PartialEq, Hash, Debug)]
 pub enum GameStage {
+    #[default]
     Loading,
     InMenu,
     Playing,
@@ -54,15 +56,13 @@ pub enum GameStage {
 
 fn main() {
     App::new()
-        .insert_resource(GameState {
+        .insert_resource(GameConfig {
             // loaded: false,
             brush_type: BrushType::Road,
-            game_stage: GameStage::Loading,
             zone_type: ZoneType::Residential,
             grid_enabled: false,
             brush_enabled: true,
         })
-        .init_asset::<CitizenArchetypeFile>()
         .register_type::<Citizen>()
         .register_type::<Home>()
         .insert_resource(SimulSpeed(1.0))
@@ -70,6 +70,12 @@ fn main() {
         .add_message::<BrushChanged>()
         .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
+        .add_plugins(TomlAssetPlugin::<AssetListManifest>::new(&["asset.toml"]))
+        .add_plugins(TomlAssetPlugin::<CitizenArchetypeFile>::new(&[
+            "archetype.toml",
+        ]))
+        // .init_asset::<CitizenArchetypeFile>()
+        // .init_asset::<AssetListManifest>()
         .add_plugins(bevy_svg::prelude::SvgPlugin)
         .add_plugins(BuildingPlugin)
         .add_plugins(EntropyPlugin::<WyRand>::default())
@@ -83,6 +89,7 @@ fn main() {
         .add_plugins(UiPlugin)
         .add_plugins(AssetLoaderPlugin)
         .add_plugins(PathsPlugin)
+        .init_state::<GameStage>()
         .run();
 }
 
@@ -95,9 +102,8 @@ fn create_test_app() -> App {
         .add_plugins(PopulationPlugin);
     app.init_asset::<CitizenArchetypeFile>();
     app.insert_resource(ButtonInput::<KeyCode>::default());
-    app.insert_resource(GameState {
+    app.insert_resource(GameConfig {
         brush_type: BrushType::Road,
-        game_stage: GameStage::Loading,
         zone_type: ZoneType::Residential,
         grid_enabled: false,
         brush_enabled: true,

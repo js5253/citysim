@@ -1,11 +1,10 @@
 use std::any::Any;
 
 use crate::{
-    GameState,
+    GameConfig, GameStage,
     asset_loader::SceneAssets,
     building::Building,
     paths::{Road, RoadGrid, SetPathBoundary},
-    ui::GridMarker,
     util::get_distance_to_cursor,
     world::Ground,
 };
@@ -33,7 +32,7 @@ pub struct Brush(BrushType);
 fn spawn_brush(
     mut commands: Commands,
     mut materials: ResMut<Assets<StandardMaterial>>,
-    mut state: ResMut<GameState>,
+    mut state: ResMut<GameConfig>,
     scene_assets: Res<SceneAssets>,
     mut meshes: ResMut<Assets<Mesh>>,
 ) {
@@ -72,7 +71,7 @@ fn on_brush_change(
     scene_assets: Res<SceneAssets>,
     mut commands: Commands,
     mut reader: MessageReader<BrushChanged>,
-    mut state: ResMut<GameState>,
+    mut state: ResMut<GameConfig>,
     mut brush: Single<Entity, With<Brush>>,
 ) {
     for event in reader.read() {
@@ -97,7 +96,7 @@ fn handle_brush_press(
     window: Single<&Window>,
     ground: Single<&GlobalTransform, With<Ground>>,
     camera_query: Single<(&Camera, &GlobalTransform)>,
-    state: Res<GameState>,
+    state: Res<GameConfig>,
     mut road_boundary_writer: MessageWriter<SetPathBoundary>,
     mut item: Single<(&Mesh3d, &mut Transform, &mut Visibility), With<PreviewMarker>>,
 ) {
@@ -146,7 +145,7 @@ fn move_brush(
 impl Plugin for BrushPlugin {
     fn build(&self, app: &mut App) {
         app.register_type::<Brush>();
-        app.add_systems(Startup, spawn_brush);
+        app.add_systems(Startup, spawn_brush.run_if(in_state(GameStage::Playing)));
         app.add_systems(
             Update,
             (
@@ -154,7 +153,8 @@ impl Plugin for BrushPlugin {
                 handle_brush_press,
                 on_brush_change,
                 update_brush_position,
-            ),
+            )
+                .run_if(in_state(GameStage::Playing)),
         );
     }
 }

@@ -1,7 +1,7 @@
 use bevy::{color::palettes::css::RED, prelude::*};
 use fake::{Fake, faker::address::en::StreetName};
 
-use crate::{asset_loader::SceneAssets, building::Building, ui::GridMarker, util::Alias};
+use crate::{asset_loader::SceneAssets, building::Building, util::Alias};
 
 pub struct PathsPlugin;
 
@@ -24,7 +24,6 @@ pub struct Routable;
 pub struct RoadGrid {
     pub mesh: Mesh2d,
     pub material: MeshMaterial2d<ColorMaterial>,
-    pub marker: GridMarker,
 }
 
 #[derive(Message, Debug)]

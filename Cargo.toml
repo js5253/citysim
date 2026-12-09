@@ -17,6 +17,7 @@ bevy_rand = { version = "0.16.0", features = ["wyrand"] }
 fake = { version = "5.1.0", features = ["derive"] }
 bevy-inspector-egui = "0.38.0"
 bevy_svg = "0.20.0"
+bevy_common_assets = { version = "0.18.0", features = ["toml"] }
 
 # Enable a small amount of optimization in the dev profile.
 [profile.dev]

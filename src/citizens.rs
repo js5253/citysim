@@ -10,7 +10,7 @@ use fake::{
 use rand::Rng;
 use serde::Deserialize;
 
-use crate::{asset_loader::SceneAssets, building::{AfterBuildingSpawn, Building, Destination, DestinationType, Home}, util::Alias};
+use crate::{GameStage, asset_loader::SceneAssets, building::{AfterBuildingSpawn, Building, Destination, DestinationType, Home}, util::Alias};
 
 const CITIZEN_COUNT: usize = 5;
 
@@ -71,35 +71,34 @@ struct CitizenBundle {
     asset_root: WorldAssetRoot,
     transform: Transform
 }
-fn spawn_citizen(
-    mut reader: MessageReader<CitizenSpawnRequested>,
-    scene_assets: Res<SceneAssets>,
-    mut commands: Commands,
-    available_homes: Query<(Entity, &Destination), With<Building>>,
-    mut q_source: Single<&mut WyRand>,
-) {
-    let available_homes: Vec<Entity> = available_homes.iter().filter(|(_, destination)| destination.0 == DestinationType::HOME).map(|item| item.0).collect();
-    let name: String = Name(EN).fake();
-    for event in reader.read() {
-        let pos = Vec3::new(q_source.random(), 5., q_source.random());
-        commands.spawn(CitizenBundle {
-            citizen: Citizen,
-            alias: Alias(name.clone()),
-            lives_in: LivesIn(
-                *available_homes
-                    .get(q_source.random_range(0..available_homes.len()))
-                    .unwrap(),
-            ),
-            happiness: Happiness(100.),
-            asset_root: WorldAssetRoot(scene_assets.citizens.get(0).unwrap().clone()),
-            transform: Transform {
-                translation: 40. * pos,
-                ..default()
-            },
-        });
-    }
-}
-fn print_time(time: Res<Time>, citizens: Query<(Entity, &LivesIn), With<Citizen>>) {}
+// fn spawn_citizen(
+//     mut reader: MessageReader<CitizenSpawnRequested>,
+//     scene_assets: Res<SceneAssets>,
+//     mut commands: Commands,
+//     available_homes: Query<(Entity, &Destination), With<Building>>,
+//     mut q_source: Single<&mut WyRand>,
+// ) {
+//     let available_homes: Vec<Entity> = available_homes.iter().filter(|(_, destination)| destination.0 == DestinationType::HOME).map(|item| item.0).collect();
+//     let name: String = Name(EN).fake();
+//     for event in reader.read() {
+//         let pos = Vec3::new(q_source.random(), 5., q_source.random());
+//         commands.spawn(CitizenBundle {
+//             citizen: Citizen,
+//             alias: Alias(name.clone()),
+//             lives_in: LivesIn(
+//                 *available_homes
+//                     .get(q_source.random_range(0..available_homes.len()))
+//                     .unwrap(),
+//             ),
+//             happiness: Happiness(100.),
+//             asset_root: WorldAssetRoot(scene_assets.citizens.get(0).unwrap().clone()),
+//             transform: Transform {
+//                 translation: 40. * pos,
+//                 ..default()
+//             },
+//         });
+//     }
+// }
 fn update_citizens() {
 
 }
@@ -107,13 +106,12 @@ pub struct PopulationPlugin;
 
 impl Plugin for PopulationPlugin {
     fn build(&self, app: &mut App) {
-        println!("Initializing population");
+        info!("Initializing population");
         app.add_message::<CitizenSpawnRequested>();
         // app.configure_sets(PostStartup, (spawn_initial_citizens.in_set(AfterBuildingSpawn)));
-        app.add_systems(PostStartup, spawn_initial_citizens.after(AfterBuildingSpawn));
-        app.add_systems(Update, spawn_citizen);
-        app.add_systems(FixedUpdate, update_citizens);
-        app.add_systems(Update, print_time.run_if(on_timer(Duration::from_secs(5))));
+        app.add_systems(PostStartup, spawn_initial_citizens.after(AfterBuildingSpawn).run_if(in_state(GameStage::Playing)));
+        // app.add_systems(Update, (spawn_citizen, ));
+        app.add_systems(FixedUpdate, update_citizens.run_if(in_state(GameStage::Playing)));
         app.insert_resource(Time::<Virtual>::from_max_delta(Duration::from_secs(10)));
     }
 }
