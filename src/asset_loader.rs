@@ -10,6 +10,8 @@ pub struct SceneAssets {
     pub roads: Vec<Handle<WorldAsset>>,
     pub buildings: Vec<Handle<WorldAsset>>,
     pub loading_spinner: Handle<WorldAsset>,
+    _road_manifest: Handle<AssetListManifest>,
+    _building_manifest: Handle<AssetListManifest>
 }
 pub struct AssetLoaderPlugin;
 impl Plugin for AssetLoaderPlugin {
@@ -37,8 +39,8 @@ fn check_manifest_status(
     asset_server: Res<AssetServer>,
 ) {
     for ev in ev_asset.read() {
+        info!("{:?}", ev);
         if let AssetEvent::LoadedWithDependencies { id } = ev {
-            // info!("{:#}");
             assets.iter().for_each(|item| println!("{} {:?}", item.0, item.1));
             let Some(manifest) = assets.get(*id) else {
                 continue;
@@ -55,11 +57,13 @@ fn check_manifest_status(
                 }
                 "buildings" => {
                     manifest.items.iter().for_each(|item| {
+                        info!("Attempting to load: {}", item.name);
                         scene_assets
                             .buildings
                             .push(asset_server.load(item.model.clone()));
                     });
                 }
+                // should never pop up
                 manifest_type => {
                     info!("Unknown manifest type {} ", manifest_type);
                 }
@@ -70,7 +74,8 @@ fn check_manifest_status(
 fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res<AssetServer>) {
     let citizen_archetypes: Handle<CitizenArchetypeFile> =
         asset_server.load("citizen.archetype.toml");
-    let roads: Handle<AssetListManifest> = asset_server.load("roads.asset.toml");
+    let _road_manifest: Handle<AssetListManifest> = asset_server.load("roads.asset.toml");
+    let _building_manifest: Handle<AssetListManifest> = asset_server.load("buildings.asset.toml");
     let mut citizens = Vec::new();
     let mut buildings = Vec::new();
     let mut roads = Vec::new();
@@ -81,6 +86,8 @@ fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res
         citizens,
         roads,
         citizen_archetypes,
+        _road_manifest,
+        _building_manifest
     };
     info!("Finished queuing up loading of asset manifests");
 }

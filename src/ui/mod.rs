@@ -76,7 +76,8 @@ fn on_loading_state_change(
     mut commands: Commands,
     event: On<LoadingStateChange>,
     assets: Res<SceneAssets>,
-    state: Res<State<GameStage>>
+    state: Res<State<GameStage>>,
+    loading_screen: Query<Entity, With<Name>>
 ) {
     info!("Next state change!");
     let state = GameStage::InMenu;
@@ -93,6 +94,10 @@ fn on_loading_state_change(
         }
         GameStage::Playing => a.push(playing_ui()),
     }
+    let loading_screen = loading_screen.iter().find(|it| {
+        
+    });
+    commands.spawn_scene_list(a);
 }
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {

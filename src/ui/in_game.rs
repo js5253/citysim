@@ -111,7 +111,7 @@ fn layout() -> impl Scene {
             align_items: AlignItems::FlexEnd,
             justify_content: JustifyContent::Center
         } Children [
-
+            Text::new("Shitty Skylines")
             @bottom_panel()
             // notification_builder()
         ]
@@ -119,7 +119,10 @@ fn layout() -> impl Scene {
 }
 pub fn main_menu_ui() -> Box<dyn Scene> {
     Box::new(bsn! {
-        Node {} Children [
+        Node {
+            width: percent(100),
+            height: percent(100)
+        } Children [
             Text("Item")
         ]
     })

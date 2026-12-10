@@ -13,6 +13,7 @@ use crate::ui::citizen::citizen_popup;
 pub fn loading_screen() -> Box<dyn Scene> {
     info!("Creating Loading Screen..");
     Box::new(bsn! {
+        #LoadingScreen
         Node {
             width: percent(100),
             height: percent(100),

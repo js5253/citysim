@@ -2,7 +2,8 @@ use bevy::prelude::*;
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 
 use crate::{
-    GameConfig,
+    GameConfig, GameStage,
+    asset_loader::AssetListManifest,
     citizens::{Citizen, CitizenSpawnRequested, Happiness, LivesIn},
     paths::Routable,
 };
@@ -11,7 +12,7 @@ use crate::{
 pub enum DebugEnabled {
     #[default]
     Normal,
-    InDebug
+    InDebug,
 }
 pub struct DebugPlugin;
 
@@ -23,17 +24,37 @@ impl Plugin for DebugPlugin {
 
 fn create_ui(
     mut contexts: EguiContexts,
-    mut state: ResMut<GameConfig>,
+    mut config: ResMut<GameConfig>,
+    mut asset_manifests: ResMut<Assets<AssetListManifest>>,
+    mut assets_loaded: ResMut<Assets<WorldAsset>>,
     citizens: Query<(&Happiness, &LivesIn, Entity), With<Citizen>>,
     paths: Query<(Entity), With<Routable>>,
+    state: Res<State<GameStage>>,
     mut citizen_writer: MessageWriter<CitizenSpawnRequested>,
 ) -> Result {
     let citizens = citizens.iter();
-    egui::Window::new("Paths").show(contexts.ctx_mut()?, |ui| {
-        ui.label(format!("Total Paths: {}", &paths.iter().len()));
+    egui::Window::new("Game Overview").show(contexts.ctx_mut()?, |ui| {
+        ui.label(format!("State: {:?}", state.get()));
+        ui.label("Asset Manifests".to_string());
+        for manifest in asset_manifests.iter() {
+            ui.label(format!("{} - {:?}", manifest.0, manifest.1));
+        }
+        ui.label("Assets".to_string());
+        for asset in assets_loaded.iter() {
+            ui.label(format!("{} - {:?}", asset.0, asset.1));
+        }
 
-        for path in paths.clone() {
-            ui.label(format!("Path {}", &path.to_string()));
+        // ui.checkbox();
+
+        // for path in paths.clone() {
+        //     ui.label(format!("Path {}", &path.to_string()));
+        // }
+    });
+    egui::Window::new("Paths").show(contexts.ctx_mut()?, |ui| {
+        ui.label(format!("Total Paths: {}", paths.iter().len()));
+
+        for path in paths {
+            ui.label(format!("Path {}", path));
         }
     });
     egui::Window::new("Citizens").show(contexts.ctx_mut()?, |ui| {
