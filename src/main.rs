@@ -17,6 +17,7 @@ mod ui;
 mod util;
 mod world;
 mod zoning;
+use crate::ui::debug as UiDebug;
 use crate::asset_loader::{AssetListManifest, CitizenArchetypeFile};
 use crate::building::Home;
 use crate::citizens::Citizen;
@@ -70,6 +71,7 @@ fn main() {
         .add_message::<BrushChanged>()
         .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
+        .add_plugins(UiDebug::UiDebugPlugin)
         .add_plugins(TomlAssetPlugin::<AssetListManifest>::new(&["asset.toml"]))
         .add_plugins(TomlAssetPlugin::<CitizenArchetypeFile>::new(&[
             "archetype.toml",

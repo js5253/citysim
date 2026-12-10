@@ -1,17 +1,13 @@
 use bevy::{
-    color::palettes::css::RED,
-    input_focus::{FocusCause, InputFocus},
-    picking::hover::Hovered,
-    prelude::*,
-    ui::Pressed,
-    ui_widgets,
+    color::palettes::css::RED, input_focus::{FocusCause, InputFocus}, picking::hover::Hovered, prelude::*, ui::Pressed, ui_render::stack_z_offsets::BACKGROUND_COLOR, ui_widgets,
 };
 
 use crate::GameConfig;
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
-
+pub const ITEM_BACKGROUND: Color = Color::linear_rgba(0.0, 0.0, 0.0, 0.4);
+pub const SMALLER_TEXT: FontSize = FontSize::Px(10.0);
 const BUTTON_PADDING: f32 = 5.0;
 
 pub fn button(text: String) -> impl Scene {
@@ -74,5 +70,25 @@ pub fn button_system(
         //     input_focus.clear();
         //     *color = NORMAL_BUTTON.into();
         //     *border_color = BorderColor::all(Color::BLACK);
+    }
+}
+pub fn popup(children: impl SceneList) -> impl Scene {
+    bsn! {
+        Node {
+        height: px(65),
+        padding: px(25),
+        border_radius: px(15),
+        border: UiRect::all(px(5)),
+        flex_direction: FlexDirection::Column,
+        justify_content: JustifyContent::Center,
+        align_items: AlignItems::Center,
+        max_width: px(400),
+        min_height: px(400)
+        }
+        BorderColor::all(Color::WHITE)
+        // BackgroundColor(BACKGROUND_COLOR) 
+            Children[
+                
+            ]
     }
 }

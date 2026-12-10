@@ -5,6 +5,8 @@ use bevy::{
     }, prelude::*, window::{CursorGrabMode, CursorOptions, PrimaryWindow},
 };
 
+use crate::GameStage;
+
 pub struct CameraPlugin;
 
 const CAMERA_DELTA_MULTIPLIER: f32 = 0.05;
@@ -117,6 +119,6 @@ fn handle_mouse(
 impl Plugin for CameraPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, spawn_camera);
-        app.add_systems(Update, (handle_keyboard, handle_mouse));
+        app.add_systems(Update, (handle_keyboard, handle_mouse).run_if(in_state(GameStage::Playing)));
     }
 }

@@ -71,34 +71,34 @@ struct CitizenBundle {
     asset_root: WorldAssetRoot,
     transform: Transform
 }
-// fn spawn_citizen(
-//     mut reader: MessageReader<CitizenSpawnRequested>,
-//     scene_assets: Res<SceneAssets>,
-//     mut commands: Commands,
-//     available_homes: Query<(Entity, &Destination), With<Building>>,
-//     mut q_source: Single<&mut WyRand>,
-// ) {
-//     let available_homes: Vec<Entity> = available_homes.iter().filter(|(_, destination)| destination.0 == DestinationType::HOME).map(|item| item.0).collect();
-//     let name: String = Name(EN).fake();
-//     for event in reader.read() {
-//         let pos = Vec3::new(q_source.random(), 5., q_source.random());
-//         commands.spawn(CitizenBundle {
-//             citizen: Citizen,
-//             alias: Alias(name.clone()),
-//             lives_in: LivesIn(
-//                 *available_homes
-//                     .get(q_source.random_range(0..available_homes.len()))
-//                     .unwrap(),
-//             ),
-//             happiness: Happiness(100.),
-//             asset_root: WorldAssetRoot(scene_assets.citizens.get(0).unwrap().clone()),
-//             transform: Transform {
-//                 translation: 40. * pos,
-//                 ..default()
-//             },
-//         });
-//     }
-// }
+fn spawn_citizen(
+    mut reader: MessageReader<CitizenSpawnRequested>,
+    scene_assets: Res<SceneAssets>,
+    mut commands: Commands,
+    available_homes: Query<(Entity, &Destination), With<Building>>,
+    mut q_source: Single<&mut WyRand>,
+) {
+    let available_homes: Vec<Entity> = available_homes.iter().filter(|(_, destination)| destination.0 == DestinationType::HOME).map(|item| item.0).collect();
+    let name: String = Name(EN).fake();
+    for event in reader.read() {
+        let pos = Vec3::new(q_source.random(), 5., q_source.random());
+        commands.spawn(CitizenBundle {
+            citizen: Citizen,
+            alias: Alias(name.clone()),
+            lives_in: LivesIn(
+                *available_homes
+                    .get(q_source.random_range(0..available_homes.len()))
+                    .unwrap(),
+            ),
+            happiness: Happiness(100.),
+            asset_root: WorldAssetRoot(scene_assets.citizens.get(0).unwrap().clone()),
+            transform: Transform {
+                translation: 40. * pos,
+                ..default()
+            },
+        });
+    }
+}
 fn update_citizens() {
 
 }

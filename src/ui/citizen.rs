@@ -7,17 +7,28 @@ use bevy::{
     ui::Pressed,
     ui_widgets,
 };
+
+use crate::ui::components::{ITEM_BACKGROUND, SMALLER_TEXT, popup};
 pub fn citizen_popup() -> impl Scene {
     bsn! {
     Node {
-        height: px(65),
+        padding: px(15),
+        border_radius: px(15),
         border: UiRect::all(px(5)),
+        flex_direction: FlexDirection::Column,
         justify_content: JustifyContent::Center,
-        align_items: AlignItems::Center
+        align_items: AlignItems::Center,
+        max_width: px(400),
+        // min_height: px(400)
       }
-      BorderColor::all(Color::WHITE)
-      BackgroundColor(Color::BLACK)
+      BackgroundColor(ITEM_BACKGROUND)
+    //   popup([])
+
+      TextFont {
+        font_size: SMALLER_TEXT
+      }
       Children [
+        
         Text::new("Firstname Lastname")
         --
         Text::new("Adult")
@@ -29,3 +40,4 @@ pub fn citizen_popup() -> impl Scene {
       ]
     }
 }
+

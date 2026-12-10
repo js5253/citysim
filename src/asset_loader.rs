@@ -1,6 +1,8 @@
 use bevy::prelude::*;
 use serde::Deserialize;
 
+use crate::GameStage;
+
 #[derive(Resource, Debug, Default)]
 pub struct SceneAssets {
     pub citizen_archetypes: Handle<CitizenArchetypeFile>,
@@ -14,13 +16,21 @@ impl Plugin for AssetLoaderPlugin {
     fn build(&self, app: &mut App) {
         app.init_resource::<SceneAssets>()
             .add_systems(Startup, load_asset_manifests)
-            .add_systems(Update, load_assets);
+            .add_systems(Update, (check_manifest_status, check_when_assets_changed));
     }
 }
-fn check_when_assets_changed() {
-
+fn check_when_assets_changed(
+    mut ev_asset: MessageReader<AssetEvent<WorldAsset>>,
+    mut state: ResMut<NextState<GameStage>>,
+) {
+    for ev in ev_asset.read() {
+        if let AssetEvent::LoadedWithDependencies { id } = ev {
+            info!("Loaded dynamic asset: {}", id);
+            state.set(GameStage::InMenu);
+        }
+    }
 }
-fn load_assets(
+fn check_manifest_status(
     mut ev_asset: MessageReader<AssetEvent<AssetListManifest>>,
     mut assets: ResMut<Assets<AssetListManifest>>,
     mut scene_assets: ResMut<SceneAssets>,
@@ -28,6 +38,8 @@ fn load_assets(
 ) {
     for ev in ev_asset.read() {
         if let AssetEvent::LoadedWithDependencies { id } = ev {
+            // info!("{:#}");
+            assets.iter().for_each(|item| println!("{} {:?}", item.0, item.1));
             let Some(manifest) = assets.get(*id) else {
                 continue;
             };
@@ -72,15 +84,15 @@ fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res
     };
     info!("Finished queuing up loading of asset manifests");
 }
-#[derive(Deserialize, Asset, Reflect)]
+#[derive(Deserialize, Asset, Reflect, Debug)]
 pub struct AssetListManifest {
     title: String,
     items: Vec<AssetListing>,
 }
-#[derive(Deserialize, Reflect)]
+#[derive(Deserialize, Reflect, Debug)]
 pub struct AssetListing {
     name: String,
     model: String,
 }
-#[derive(Deserialize, Asset, Reflect)]
+#[derive(Deserialize, Asset, Reflect, Debug)]
 pub struct CitizenArchetypeFile {}

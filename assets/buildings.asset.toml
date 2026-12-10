@@ -1,0 +1,7 @@
+title = "roads"
+
+items = [
+    { name = "Basic Two-way Road",
+      model = "models/Building.glb#Scene0",
+    }
+]

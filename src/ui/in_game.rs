@@ -117,3 +117,10 @@ fn layout() -> impl Scene {
         ]
     }
 }
+pub fn main_menu_ui() -> Box<dyn Scene> {
+    Box::new(bsn! {
+        Node {} Children [
+            Text("Item")
+        ]
+    })
+}

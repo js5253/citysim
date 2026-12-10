@@ -1,11 +1,7 @@
 title = "roads"
 
 items = [
-    { name = "Basic Two-way Road",
-      model = "2WR.glb",
-    }
+    { name = "Basic Road",
+      model = "models/Road.glb",
+    },
 ]
-
-
-[building]
-# some example comment

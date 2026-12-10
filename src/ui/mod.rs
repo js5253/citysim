@@ -2,6 +2,7 @@ pub mod citizen;
 pub mod components;
 pub mod in_game;
 pub mod loading;
+pub mod debug;
 use std::default;
 
 use bevy::{
@@ -16,7 +17,7 @@ use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use bevy_svg::prelude::{Origin, Svg2d, Svg3d};
 
 use crate::{
-    GameConfig, GameStage, asset_loader::SceneAssets, brush::{BrushChanged, BrushType}, ui::{components::button_system, loading::loading_screen}, world::{Ground, WORLD_SIZE}, zoning::ZoneType,
+    GameConfig, GameStage, asset_loader::SceneAssets, brush::{BrushChanged, BrushType}, ui::{components::button_system, in_game::main_menu_ui, loading::loading_screen}, world::{Ground, WORLD_SIZE}, zoning::ZoneType,
 };
 
 const GLOBAL_UI_PADDING: f32 = 20.0;
@@ -37,8 +38,8 @@ fn notification_builder() -> impl Scene {
     }
 }
 
-fn scene() -> impl SceneList {
-    let stage = GameStage::InMenu;
+fn initial_ui() -> impl SceneList {
+    let stage = GameStage::Loading;
     let mut a: Vec<Box<dyn Scene>> = Vec::new();
     match stage {
         GameStage::InMenu => {
@@ -54,9 +55,7 @@ fn scene() -> impl SceneList {
     }
     a
 }
-fn main_menu_ui() -> Box<dyn Scene> {
-    Box::new(bsn! {})
-}
+
 fn playing_ui() -> Box<dyn Scene> {
     Box::new(bsn! {})
 }
@@ -76,11 +75,13 @@ struct LoadingStateChange;
 fn on_loading_state_change(
     mut commands: Commands,
     event: On<LoadingStateChange>,
-    state: State<GameStage>,
     assets: Res<SceneAssets>,
+    state: Res<State<GameStage>>
 ) {
+    info!("Next state change!");
+    let state = GameStage::InMenu;
     let mut a = Vec::new();
-    match *state {
+    match state {
         GameStage::InMenu => {
             a.push(main_menu_ui());
         }
@@ -95,8 +96,14 @@ fn on_loading_state_change(
 }
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
-        app.add_systems(Startup, scene.spawn());
+        app.add_systems(Startup, initial_ui.spawn());
+        app.add_observer(|event: On<LoadingStateChange>, assets: Res<SceneAssets>, mut commands: Commands, state: Res<State<GameStage>>| {
+            on_loading_state_change(commands, event, assets, state);
+        });
         app.add_systems(Update, button_system);
-        // app.add_observer(on_loading_state_change);
+    //     app.add_observer(|mut commands: Commands,
+    // event: On<LoadingStateChange>,
+    // state: State<GameStage>,
+    // assets: Res<SceneAssets>| on_loading_state_change(commands, event, state, assets));
     }
 }

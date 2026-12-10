@@ -6,6 +6,13 @@ use crate::{
     citizens::{Citizen, CitizenSpawnRequested, Happiness, LivesIn},
     paths::Routable,
 };
+
+#[derive(States, Clone, Copy, Default, Eq, PartialEq, Hash, Debug)]
+pub enum DebugEnabled {
+    #[default]
+    Normal,
+    InDebug
+}
 pub struct DebugPlugin;
 
 impl Plugin for DebugPlugin {
