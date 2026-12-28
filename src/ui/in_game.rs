@@ -6,8 +6,9 @@ use bevy::{
     ui::Pressed,
     ui_widgets,
 };
+use bevy_svg::prelude::Svg2d;
 
-use crate::ui::components::button;
+use crate::{asset_loader::SceneAssets, ui::components::{ButtonOptions, button}};
 
 
 #[derive(Component)]
@@ -29,9 +30,9 @@ fn zone_area() -> impl Scene {
             column_gap: px(25)
         }
         Children [
-            @button("Residential".into())
-            @button("Commercial".into())
-            @button("Industrial".into())
+            @button("Residential", ButtonOptions::default())
+            @button("Commercial", ButtonOptions::default())
+            @button("Industrial", ButtonOptions::default())
         ]
     }
 }
@@ -45,9 +46,9 @@ fn tab_selector() -> impl Scene {
             column_gap: px(5),
             padding: px(10)
         } Children [
-            @button("ROAD".into())
-            @button("ELEC".into())
-            @button("WAT".into())
+            @button("ROAD", ButtonOptions::default())
+            @button("ELEC", ButtonOptions::default())
+            @button("WAT", ButtonOptions::default())
         ]
     }
 }
@@ -117,13 +118,19 @@ fn layout() -> impl Scene {
         ]
     }
 }
-pub fn main_menu_ui() -> Box<dyn Scene> {
+pub fn main_menu_ui(assets: Res<SceneAssets>) -> Box<dyn Scene> {
     Box::new(bsn! {
         Node {
             width: percent(100),
-            height: percent(100)
+            height: percent(100),
+            align_items: AlignItems::FlexEnd,
+            justify_content: JustifyContent::Center
+
         } Children [
+            // Svg2d(asset_value(assets.logo))
             Text("Item")
+            --
+            #MainMenuUi
         ]
     })
 }

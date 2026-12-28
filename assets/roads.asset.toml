@@ -2,6 +2,6 @@ title = "roads"
 
 items = [
     { name = "Basic Road",
-      model = "models/Road.glb",
+      model = "models/Road.glb#Scene0",
     },
 ]

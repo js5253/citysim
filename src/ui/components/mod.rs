@@ -1,6 +1,13 @@
 use bevy::{
-    color::palettes::css::RED, input_focus::{FocusCause, InputFocus}, picking::hover::Hovered, prelude::*, ui::Pressed, ui_render::stack_z_offsets::BACKGROUND_COLOR, ui_widgets,
+    color::palettes::css::RED,
+    input_focus::{FocusCause, InputFocus},
+    picking::hover::Hovered,
+    prelude::*,
+    ui::Pressed,
+    ui_render::stack_z_offsets::BACKGROUND_COLOR,
+    ui_widgets,
 };
+use bevy_egui::egui::TextStyle;
 
 use crate::GameConfig;
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
@@ -9,22 +16,32 @@ const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
 pub const ITEM_BACKGROUND: Color = Color::linear_rgba(0.0, 0.0, 0.0, 0.4);
 pub const SMALLER_TEXT: FontSize = FontSize::Px(10.0);
 const BUTTON_PADDING: f32 = 5.0;
+#[derive(Default)]
+pub struct ButtonOptions {
+    // r#type: 
+}
 
-pub fn button(text: String) -> impl Scene {
+pub fn button(text: &'static str, options: ButtonOptions) -> impl Scene {
     bsn! {
       Hovered
     Node {
         height: px(65),
         border: UiRect::all(px(5)),
         justify_content: JustifyContent::Center,
-        align_items: AlignItems::Center
+        align_items: AlignItems::Center,
+        padding: px(10),
+        border_radius: px(5)
       }
       BorderColor::all(Color::WHITE)
-      BackgroundColor(Color::BLACK)
+      BackgroundColor(Color::WHITE)
       Children [
           Text::new(text)
-          TextColor(Color::srgb(0.9, 0.9, 0.9))
-          TextShadow::default()
+          TextColor(Color::srgb(0.3, 0.3, 0.9))
+          TextFont {
+            font: bevy::text::FontSourceTemplate::Handle("fonts/RedHatText.ttf"),
+            weight: FontWeight(500)
+          }
+        //   TextShadow::default()
 
       ]
     }
@@ -45,19 +62,13 @@ pub fn button_system(
             &Text,
             Option<&Pressed>,
         ),
-        // Changed<Hovered, Pressed>
+        Changed<(Pressed)>
     >,
     // mut text_query: Query<&mut Text>,
 ) {
     for (entity, hovered, mut color, mut border_color, mut button, children, text, pressed) in
         &mut interaction_query
     {
-        if hovered.0 {
-            input_focus.set(entity, FocusCause::Pressed);
-            *color = HOVERED_BUTTON.into();
-            *border_color = BorderColor::all(Color::WHITE);
-            button.set_changed();
-        }
         if pressed.is_some() {
             input_focus.set(entity, FocusCause::Pressed);
             *color = PRESSED_BUTTON.into();
@@ -65,11 +76,16 @@ pub fn button_system(
             commands.spawn(Text::new(format!("{:?}", text)));
 
             button.set_changed();
+        } else if hovered.0 {
+            input_focus.set(entity, FocusCause::Pressed);
+            *color = HOVERED_BUTTON.into();
+            *border_color = BorderColor::all(Color::WHITE);
+            button.set_changed();
+        } else {
+            input_focus.clear();
+            *color = NORMAL_BUTTON.into();
+            *border_color = BorderColor::all(Color::BLACK);
         }
-        // Interaction::None => {
-        //     input_focus.clear();
-        //     *color = NORMAL_BUTTON.into();
-        //     *border_color = BorderColor::all(Color::BLACK);
     }
 }
 pub fn popup(children: impl SceneList) -> impl Scene {
@@ -86,9 +102,9 @@ pub fn popup(children: impl SceneList) -> impl Scene {
         min_height: px(400)
         }
         BorderColor::all(Color::WHITE)
-        // BackgroundColor(BACKGROUND_COLOR) 
+        // BackgroundColor(BACKGROUND_COLOR)
             Children[
-                
+
             ]
     }
 }

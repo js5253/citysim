@@ -1,5 +1,8 @@
 #![allow(unused)]
 
+use std::collections::BTreeMap;
+
+use bevy::ecs::world::WorldId;
 use bevy::{prelude::*, text::TextPlugin};
 use bevy_inspector_egui::quick::WorldInspectorPlugin;
 use bevy_inspector_egui::{bevy_egui::EguiPlugin, prelude::*};
@@ -54,6 +57,8 @@ pub enum GameStage {
     Playing,
     Paused,
 }
+#[derive(Resource, Deref, Default, DerefMut)]
+pub struct AssetLoadingStatus(BTreeMap<AssetId<WorldAsset>, bool>);
 
 fn main() {
     App::new()
@@ -64,6 +69,7 @@ fn main() {
             grid_enabled: false,
             brush_enabled: true,
         })
+        .insert_resource(AssetLoadingStatus::default())
         .register_type::<Citizen>()
         .register_type::<Home>()
         .insert_resource(SimulSpeed(1.0))

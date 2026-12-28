@@ -6,12 +6,7 @@ pub mod debug;
 use std::default;
 
 use bevy::{
-    color::palettes::css::RED,
-    input_focus::{FocusCause, InputFocus},
-    picking::hover::Hovered,
-    prelude::*,
-    ui::Pressed,
-    ui_widgets,
+    color::palettes::css::RED, ecs::{error::panic, system::command}, input_focus::{FocusCause, InputFocus}, picking::hover::Hovered, prelude::*, ui::Pressed, ui_widgets,
 };
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use bevy_svg::prelude::{Origin, Svg2d, Svg3d};
@@ -43,7 +38,7 @@ fn initial_ui() -> impl SceneList {
     let mut a: Vec<Box<dyn Scene>> = Vec::new();
     match stage {
         GameStage::InMenu => {
-            a.push(main_menu_ui());
+            // a.push(main_menu_ui());
         }
         GameStage::Loading => {
             a.push(loading_screen());
@@ -69,22 +64,29 @@ pub struct UiPlugin;
 fn create_notification(mut notification_events: MessageReader<NotificationEmitted>) {
     for evt in notification_events.read() {}
 }
+pub enum LoadingState {
+    AssetsLoaded
+}
 #[derive(Event)]
-struct LoadingStateChange;
+pub struct LoadingStateChange(pub LoadingState);
 
 fn on_loading_state_change(
     mut commands: Commands,
     event: On<LoadingStateChange>,
     assets: Res<SceneAssets>,
     state: Res<State<GameStage>>,
-    loading_screen: Query<Entity, With<Name>>
+    loading_screen: Query<(Entity, &Name), With<Name>>
 ) {
+    let Some((screen_id, loading_screen)) = loading_screen.iter().find(|item| item.1.contains("LoadingUi")) else { return }; 
+    // let loading_screen = loading_screen.iter().find(|item| item.1.0. == "LoadingUi") else {
+        panic(BevyError::error("Could not get loading screen to replace"), bevy::ecs::error::ErrorContext::Command { name: DebugName::from("ABCD") });
     info!("Next state change!");
-    let state = GameStage::InMenu;
+    // let state = GameStage::InMenu;
+    commands.entity(screen_id).despawn();
     let mut a = Vec::new();
-    match state {
+    match state.get() {
         GameStage::InMenu => {
-            a.push(main_menu_ui());
+            a.push(main_menu_ui(assets));
         }
         GameStage::Loading => {
             // a.push(loading_screen());1
@@ -94,16 +96,19 @@ fn on_loading_state_change(
         }
         GameStage::Playing => a.push(playing_ui()),
     }
-    let loading_screen = loading_screen.iter().find(|it| {
+    info!("Up to loading state change");
+    // let loading_screen = loading_screen.iter().find(|it| {
         
-    });
+    // });
     commands.spawn_scene_list(a);
 }
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, initial_ui.spawn());
-        app.add_observer(|event: On<LoadingStateChange>, assets: Res<SceneAssets>, mut commands: Commands, state: Res<State<GameStage>>| {
-            on_loading_state_change(commands, event, assets, state);
+        app.add_observer(|event: On<LoadingStateChange>, assets: Res<SceneAssets>, mut commands: Commands, state: Res<State<GameStage>>,     loading_screen: Query<(Entity, &Name), With<Name>>
+| {
+            on_loading_state_change(commands, event, assets, state, loading_screen);
+
         });
         app.add_systems(Update, button_system);
     //     app.add_observer(|mut commands: Commands,

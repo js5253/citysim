@@ -1,7 +1,10 @@
+use std::collections::BTreeMap;
+
 use bevy::prelude::*;
+use bevy_svg::prelude::Svg;
 use serde::Deserialize;
 
-use crate::GameStage;
+use crate::{AssetLoadingStatus, GameStage, ui::{LoadingState, LoadingStateChange}};
 
 #[derive(Resource, Debug, Default)]
 pub struct SceneAssets {
@@ -10,6 +13,7 @@ pub struct SceneAssets {
     pub roads: Vec<Handle<WorldAsset>>,
     pub buildings: Vec<Handle<WorldAsset>>,
     pub loading_spinner: Handle<WorldAsset>,
+    pub logo: Handle<Svg>,
     _road_manifest: Handle<AssetListManifest>,
     _building_manifest: Handle<AssetListManifest>
 }
@@ -21,14 +25,24 @@ impl Plugin for AssetLoaderPlugin {
             .add_systems(Update, (check_manifest_status, check_when_assets_changed));
     }
 }
+
+
 fn check_when_assets_changed(
+    mut assets: Res<Assets<WorldAsset>>,
     mut ev_asset: MessageReader<AssetEvent<WorldAsset>>,
     mut state: ResMut<NextState<GameStage>>,
+    mut asset_loading_status: ResMut<AssetLoadingStatus>,
+    // mut world: World
 ) {
     for ev in ev_asset.read() {
         if let AssetEvent::LoadedWithDependencies { id } = ev {
             info!("Loaded dynamic asset: {}", id);
-            state.set(GameStage::InMenu);
+            
+            *asset_loading_status.get_mut(id).unwrap() = true;
+            if asset_loading_status.iter().find(|item| !*item.1).is_none() {
+                state.set(GameStage::InMenu);
+                // world.trigger(LoadingStateChange(LoadingState::AssetsLoaded));
+            }
         }
     }
 }
@@ -36,23 +50,24 @@ fn check_manifest_status(
     mut ev_asset: MessageReader<AssetEvent<AssetListManifest>>,
     mut assets: ResMut<Assets<AssetListManifest>>,
     mut scene_assets: ResMut<SceneAssets>,
+    mut asset_loading_status: ResMut<AssetLoadingStatus>,
     asset_server: Res<AssetServer>,
 ) {
     for ev in ev_asset.read() {
-        info!("{:?}", ev);
         if let AssetEvent::LoadedWithDependencies { id } = ev {
             assets.iter().for_each(|item| println!("{} {:?}", item.0, item.1));
             let Some(manifest) = assets.get(*id) else {
                 continue;
             };
-
             match manifest.title.to_lowercase().as_str() {
                 "roads" => {
                     manifest.items.iter().for_each(|item| {
                         info!("Attempting to load: {}", item.name);
+                        let mut asset_id = asset_server.load(item.model.clone());
                         scene_assets
                             .roads
-                            .push(asset_server.load(item.model.clone()));
+                            .push(asset_id.clone());
+                        asset_loading_status.insert(asset_id.id(), false);
                     });
                 }
                 "buildings" => {
@@ -65,7 +80,7 @@ fn check_manifest_status(
                 }
                 // should never pop up
                 manifest_type => {
-                    info!("Unknown manifest type {} ", manifest_type);
+                    error!("Unknown manifest type {} ", manifest_type);
                 }
             }
         }
@@ -79,8 +94,9 @@ fn load_asset_manifests(mut scene_assets: ResMut<SceneAssets>, asset_server: Res
     let mut citizens = Vec::new();
     let mut buildings = Vec::new();
     let mut roads = Vec::new();
-
+    let mut logo = asset_server.load("logo.svg");
     *scene_assets = SceneAssets {
+        logo,
         loading_spinner: scene_assets.loading_spinner.clone(),
         buildings,
         citizens,

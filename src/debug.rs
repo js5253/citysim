@@ -18,7 +18,16 @@ pub struct DebugPlugin;
 
 impl Plugin for DebugPlugin {
     fn build(&self, app: &mut App) {
+        info!("Debug Plugin Enabled!");
         app.add_systems(EguiPrimaryContextPass, create_ui);
+        app.add_systems(Update, monitor_state_change);
+    }
+}
+fn monitor_state_change(state: Res<State<GameStage>>, mut next_state: ResMut<NextState<GameStage>>) {
+    let current_state = *state.get();
+    if state_changed(Some(state)) {
+        info!("State Changed: {:?} -> {:?}!", current_state, next_state);
+        next_state.set(GameStage::Playing);
     }
 }
 
