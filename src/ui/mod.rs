@@ -1,18 +1,24 @@
 pub mod citizen;
 pub mod components;
+pub mod debug;
 pub mod in_game;
 pub mod loading;
-pub mod debug;
 use std::default;
 
 use bevy::{
-    color::palettes::css::RED, ecs::{error::panic, system::command}, input_focus::{FocusCause, InputFocus}, picking::hover::Hovered, prelude::*, ui::Pressed, ui_widgets,
+    color::palettes::css::RED,
+    ecs::{error::panic, system::command},
+    input_focus::{FocusCause, InputFocus},
+    picking::hover::Hovered,
+    prelude::*,
+    ui::Pressed,
+    ui_widgets,
 };
 use bevy_egui::{EguiContexts, EguiPlugin, EguiPrimaryContextPass, egui};
 use bevy_svg::prelude::{Origin, Svg2d, Svg3d};
 
 use crate::{
-    GameConfig, GameStage, asset_loader::SceneAssets, brush::{BrushChanged, BrushType}, ui::{components::button_system, in_game::main_menu_ui, loading::loading_screen}, world::{Ground, WORLD_SIZE}, zoning::ZoneType,
+    GameConfig, GameStage, asset_loader::SceneAssets, brush::{BrushChanged, BrushType}, ui::{components::{NotificationOptions, button_system, notification}, in_game::main_menu_ui, loading::loading_screen}, world::{Ground, WORLD_SIZE}, zoning::ZoneType,
 };
 
 const GLOBAL_UI_PADDING: f32 = 20.0;
@@ -22,7 +28,7 @@ const BUTTON_PADDING: f32 = 5.0;
 struct NotificationMarker;
 
 #[derive(Message)]
-struct NotificationEmitted(String);
+pub struct NotificationEmitted(pub String);
 
 fn notification_builder() -> impl Scene {
     bsn! {
@@ -58,14 +64,9 @@ fn paused_ui() -> Box<dyn Scene> {
     Box::new(bsn! {})
 }
 pub struct UiPlugin;
-// fn create_ui(mut commands: Commands, assets: Res<AssetServer>) {
-//     commands.spawn(scene.spawn());
-// }
-fn create_notification(mut notification_events: MessageReader<NotificationEmitted>) {
-    for evt in notification_events.read() {}
-}
+
 pub enum LoadingState {
-    AssetsLoaded
+    AssetsLoaded,
 }
 #[derive(Event)]
 pub struct LoadingStateChange(pub LoadingState);
@@ -75,11 +76,21 @@ fn on_loading_state_change(
     event: On<LoadingStateChange>,
     assets: Res<SceneAssets>,
     state: Res<State<GameStage>>,
-    loading_screen: Query<(Entity, &Name), With<Name>>
+    loading_screen: Query<(Entity, &Name), With<Name>>,
 ) {
-    let Some((screen_id, loading_screen)) = loading_screen.iter().find(|item| item.1.contains("LoadingUi")) else { return }; 
+    let Some((screen_id, loading_screen)) = loading_screen
+        .iter()
+        .find(|item| item.1.contains("LoadingUi"))
+    else {
+        return;
+    };
     // let loading_screen = loading_screen.iter().find(|item| item.1.0. == "LoadingUi") else {
-        panic(BevyError::error("Could not get loading screen to replace"), bevy::ecs::error::ErrorContext::Command { name: DebugName::from("ABCD") });
+    panic(
+        BevyError::error("Could not get loading screen to replace"),
+        bevy::ecs::error::ErrorContext::Command {
+            name: DebugName::from("ABCD"),
+        },
+    );
     info!("Next state change!");
     // let state = GameStage::InMenu;
     commands.entity(screen_id).despawn();
@@ -98,22 +109,50 @@ fn on_loading_state_change(
     }
     info!("Up to loading state change");
     // let loading_screen = loading_screen.iter().find(|it| {
-        
+
     // });
     commands.spawn_scene_list(a);
+}
+#[derive(Component, Clone, Default)]
+struct NotificationTimer(Timer);
+pub fn write_notifications(mut commands: Commands, time: Res<Time>, mut notification_events: MessageReader<NotificationEmitted>, current_notifs: Query<(Entity, &NotificationTimer), With<NotificationMarker>>) {
+    for noti in current_notifs {
+        if noti.1.0.is_finished() {
+            commands.entity(noti.0).despawn();
+        }
+    }
+
+    for noti_contents in notification_events.read() {
+        let timer = Timer::from_seconds(5.0, TimerMode::Once);
+        commands.spawn_scene(
+            bsn! {
+                Node {
+
+                } Children [
+                    @notification("ABCD", "body", NotificationOptions::default())
+                    NotificationTimer(timer)
+                ]
+            }
+        );
+    }
 }
 impl Plugin for UiPlugin {
     fn build(&self, app: &mut App) {
         app.add_systems(Startup, initial_ui.spawn());
-        app.add_observer(|event: On<LoadingStateChange>, assets: Res<SceneAssets>, mut commands: Commands, state: Res<State<GameStage>>,     loading_screen: Query<(Entity, &Name), With<Name>>
-| {
-            on_loading_state_change(commands, event, assets, state, loading_screen);
-
-        });
+        app.add_observer(
+            |event: On<LoadingStateChange>,
+             assets: Res<SceneAssets>,
+             mut commands: Commands,
+             state: Res<State<GameStage>>,
+             loading_screen: Query<(Entity, &Name), With<Name>>| {
+                on_loading_state_change(commands, event, assets, state, loading_screen);
+            },
+        );
+        app.add_systems(Update, write_notifications);
         app.add_systems(Update, button_system);
-    //     app.add_observer(|mut commands: Commands,
-    // event: On<LoadingStateChange>,
-    // state: State<GameStage>,
-    // assets: Res<SceneAssets>| on_loading_state_change(commands, event, state, assets));
+        //     app.add_observer(|mut commands: Commands,
+        // event: On<LoadingStateChange>,
+        // state: State<GameStage>,
+        // assets: Res<SceneAssets>| on_loading_state_change(commands, event, state, assets));
     }
 }

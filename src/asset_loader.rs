@@ -4,7 +4,7 @@ use bevy::prelude::*;
 use bevy_svg::prelude::Svg;
 use serde::Deserialize;
 
-use crate::{AssetLoadingStatus, GameStage, ui::{LoadingState, LoadingStateChange}};
+use crate::{AssetLoadingStatus, GameStage, ui::{LoadingState, LoadingStateChange, NotificationEmitted}};
 
 #[derive(Resource, Debug, Default)]
 pub struct SceneAssets {
@@ -32,6 +32,7 @@ fn check_when_assets_changed(
     mut ev_asset: MessageReader<AssetEvent<WorldAsset>>,
     mut state: ResMut<NextState<GameStage>>,
     mut asset_loading_status: ResMut<AssetLoadingStatus>,
+    mut notification_writer: MessageWriter<NotificationEmitted>,
     // mut world: World
 ) {
     for ev in ev_asset.read() {
@@ -41,6 +42,7 @@ fn check_when_assets_changed(
             *asset_loading_status.get_mut(id).unwrap() = true;
             if asset_loading_status.iter().find(|item| !*item.1).is_none() {
                 state.set(GameStage::InMenu);
+                notification_writer.write(NotificationEmitted(String::from("Loaded asset")));
                 // world.trigger(LoadingStateChange(LoadingState::AssetsLoaded));
             }
         }

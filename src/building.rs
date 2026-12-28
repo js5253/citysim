@@ -1,4 +1,4 @@
-use crate::{asset_loader::SceneAssets, util::Alias};
+use crate::{GameStage, asset_loader::SceneAssets, util::Alias};
 use bevy::prelude::*;
 use bevy_rand::{prelude::WyRand, traits::ForkableSeed};
 use fake::{
@@ -76,6 +76,6 @@ fn spawn_building(
 impl Plugin for BuildingPlugin {
     fn build(&self, app: &mut App) {
         app.register_type::<Alias>();
-        app.add_systems(Startup, spawn_buildings.in_set(AfterBuildingSpawn));
+        app.add_systems(Startup, spawn_buildings.run_if(in_state(GameStage::Playing)).in_set(AfterBuildingSpawn));
     }
 }

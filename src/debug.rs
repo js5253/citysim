@@ -26,6 +26,7 @@ impl Plugin for DebugPlugin {
 fn monitor_state_change(state: Res<State<GameStage>>, mut next_state: ResMut<NextState<GameStage>>) {
     let current_state = *state.get();
     if state_changed(Some(state)) {
+        if (current_state == GameStage::Playing) {return}
         info!("State Changed: {:?} -> {:?}!", current_state, next_state);
         next_state.set(GameStage::Playing);
     }

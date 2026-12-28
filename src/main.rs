@@ -20,7 +20,7 @@ mod ui;
 mod util;
 mod world;
 mod zoning;
-use crate::ui::debug as UiDebug;
+use crate::ui::{NotificationEmitted, debug as UiDebug};
 use crate::asset_loader::{AssetListManifest, CitizenArchetypeFile};
 use crate::building::Home;
 use crate::citizens::Citizen;
@@ -75,6 +75,7 @@ fn main() {
         .insert_resource(SimulSpeed(1.0))
         .add_message::<AssetEvent<AssetListManifest>>()
         .add_message::<BrushChanged>()
+        .add_message::<NotificationEmitted>()
         .add_message::<SetPathBoundary>()
         .add_plugins(DefaultPlugins)
         .add_plugins(UiDebug::UiDebugPlugin)

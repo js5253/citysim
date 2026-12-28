@@ -9,7 +9,7 @@ use bevy::{
 };
 use bevy_egui::egui::TextStyle;
 
-use crate::GameConfig;
+use crate::{GameConfig, ui::NotificationMarker};
 const NORMAL_BUTTON: Color = Color::srgb(0.15, 0.15, 0.15);
 const HOVERED_BUTTON: Color = Color::srgb(0.25, 0.25, 0.25);
 const PRESSED_BUTTON: Color = Color::srgb(0.35, 0.75, 0.35);
@@ -19,6 +19,23 @@ const BUTTON_PADDING: f32 = 5.0;
 #[derive(Default)]
 pub struct ButtonOptions {
     // r#type: 
+}
+#[derive(Default)]
+pub struct NotificationOptions {}
+pub fn notification(title: &'static str, body: &'static str, options: NotificationOptions) -> impl Scene {
+    bsn! {
+        Node {
+            padding: px(10),
+            border_radius: px(5)
+        }
+        Children [
+            NotificationMarker
+            Text(title)
+            Text(body)
+            BackgroundColor(Color::WHITE)
+        ]
+    }
+     
 }
 
 pub fn button(text: &'static str, options: ButtonOptions) -> impl Scene {
